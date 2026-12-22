@@ -12,18 +12,26 @@ export function navigate(to: string) {
       scrollTo(0, 0);
     });
   const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
-  if (doc.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) doc.startViewTransition(swap);
+  // Inside the app the view animates itself; between the site and the app the whole page dissolves.
+  const inApp = location.pathname.startsWith("/app") && to.startsWith("/app");
+  if (!inApp && doc.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) doc.startViewTransition(swap);
   else swap();
 }
 
 export function usePath(): string {
-  const [path, setPath] = useState(location.pathname);
+  return useLocation().path;
+}
+
+/** The path and query, kept current as the page changes. */
+export function useLocation(): { path: string; search: string } {
+  const read = () => ({ path: location.pathname, search: location.search });
+  const [loc, setLoc] = useState(read);
   useEffect(() => {
-    const on = () => setPath(location.pathname);
+    const on = () => setLoc(read());
     addEventListener("popstate", on);
     return () => removeEventListener("popstate", on);
   }, []);
-  return path;
+  return loc;
 }
 
 /** A link inside the site that changes page without a reload. */

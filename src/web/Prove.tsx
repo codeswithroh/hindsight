@@ -1,3 +1,5 @@
+import { ArrowRight, ArrowUpRight, CircleCheck, CircleX, ClipboardPaste, FlaskConical, Globe, Hash, LoaderCircle, Search, ShieldCheck, Sparkles } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import demo from "../../deployments/demo.json";
 import testnetTrust from "../core/trust-testnet.json";
@@ -5,6 +7,7 @@ import mainnetTrust from "../core/trust-mainnet.json";
 import { expert, short, useRun, type NetworkName, type Step } from "./api.ts";
 import { amount, gAddress, hexText, memoText, when, type RawMemo } from "./format.ts";
 import { Seal, type SealState } from "./Seal.tsx";
+import { CardHead, CopyButton, EASE, rise, ViewHead } from "./ui.tsx";
 
 interface ProvenTx {
   ledger: number;
@@ -59,69 +62,93 @@ export function Prove() {
     }
   });
 
+  const clean = hash.trim().toLowerCase();
+  const valid = /^[0-9a-f]{64}$/.test(clean);
+
   return (
-    <section className="prove" id="prove" aria-labelledby="prove-title">
-      <div className="prove-intro">
-        <h1 id="prove-title" className="view-title">Prove a transaction</h1>
-        <p className="lede">
-          Paste any transaction from mainnet or testnet. The registry on testnet checks the validators' signatures for its
-          ledger, then finds the transaction in that ledger's results and decodes it on-chain.
-        </p>
-        <form
-          className="prove-form"
-          onSubmit={(e) => {
-            e.preventDefault();
-            start(network, hash, call);
-          }}
-        >
-          <div className="segmented" role="radiogroup" aria-label="Network">
-            {(["mainnet", "testnet"] as const).map((n) => (
-              <button type="button" key={n} role="radio" aria-checked={network === n} onClick={() => setNetwork(n)}>
-                {n === "mainnet" ? "Mainnet" : "Testnet"}
+    <>
+      <ViewHead title="Prove a transaction">
+        Paste any transaction from mainnet or testnet. The registry checks the validators' signatures for its ledger, then
+        finds the transaction in that ledger's results and decodes it on-chain.
+      </ViewHead>
+      <div className="d-two">
+        <motion.section className="d-card" {...rise(0)} aria-labelledby="prove-title">
+          <CardHead icon={Search} id="prove-title" title="Transaction" note="Any transaction hash from either network" />
+          <form
+            className="d-form"
+            onSubmit={(e) => {
+              e.preventDefault();
+              start(network, hash, call);
+            }}
+          >
+            <div className="d-seg d-seg-wide" role="radiogroup" aria-label="Network">
+              {(["mainnet", "testnet"] as const).map((n) => (
+                <button type="button" key={n} role="radio" aria-checked={network === n} onClick={() => setNetwork(n)}>
+                  {network === n && <motion.span layoutId="net-ink" className="d-seg-ink" transition={{ type: "spring", stiffness: 420, damping: 36 }} />}
+                  <span>{n === "mainnet" ? <Globe size={15} /> : <FlaskConical size={15} />}{n === "mainnet" ? "Mainnet" : "Testnet"}</span>
+                </button>
+              ))}
+            </div>
+            <label className="d-field">
+              <span className="d-field-label">
+                Transaction hash
+                <em className={valid ? "ok" : ""}>{valid ? <><CircleCheck size={12} />Valid</> : `${clean.length}/64`}</em>
+              </span>
+              <span className={`d-input ${valid ? "is-ok" : ""}`}>
+                <Hash size={16} />
+                <input value={hash} onChange={(e) => setHash(e.target.value)} placeholder="e.g. 4ff5be76…3ac7df" spellCheck={false} autoComplete="off" />
+                <button
+                  type="button"
+                  className="d-input-btn"
+                  title="Paste"
+                  aria-label="Paste from the clipboard"
+                  onClick={async () => {
+                    const t = await navigator.clipboard?.readText().catch(() => "");
+                    if (t) setHash(t.trim());
+                  }}
+                >
+                  <ClipboardPaste size={15} />
+                </button>
+              </span>
+            </label>
+            <label className="d-switch">
+              <input type="checkbox" checked={call} onChange={(e) => setCall(e.target.checked)} />
+              <i aria-hidden="true" />
+              <span>It's a contract call: also prove its return value and events</span>
+            </label>
+            <button className="d-btn d-btn-primary d-btn-lg" disabled={state.running}>
+              {state.running ? <LoaderCircle size={17} className="d-spin" /> : <ShieldCheck size={17} />}
+              {state.running ? "Proving on testnet…" : "Prove it on-chain"}
+            </button>
+            {error && <p className="d-refusal" role="alert"><CircleX size={15} />{error}</p>}
+          </form>
+          <div className="d-examples">
+            <p className="d-side-label">Or try one of these</p>
+            {EXAMPLES.map((ex) => (
+              <button
+                key={ex.hash}
+                className="d-example"
+                disabled={state.running}
+                onClick={() => {
+                  setNetwork(ex.network);
+                  setHash(ex.hash);
+                  setCall(!!ex.call);
+                  start(ex.network, ex.hash, !!ex.call);
+                }}
+              >
+                <span className="d-ico">{ex.network === "mainnet" ? <Globe size={15} /> : <Sparkles size={15} />}</span>
+                <span>
+                  {ex.label}
+                  <small>{ex.network}, {short(ex.hash, 6)}</small>
+                </span>
+                <ArrowRight size={15} className="d-example-go" />
               </button>
             ))}
           </div>
-          <label className="field">
-            <span>Transaction hash</span>
-            <input
-              value={hash}
-              onChange={(e) => setHash(e.target.value)}
-              placeholder="e.g. 4ff5be76…3ac7df"
-              spellCheck={false}
-              autoComplete="off"
-              className="mono"
-            />
-          </label>
-          <label className="check">
-            <input type="checkbox" checked={call} onChange={(e) => setCall(e.target.checked)} />
-            <span>It's a contract call: also prove its return value and events</span>
-          </label>
-          <button className="primary" disabled={state.running}>
-            {state.running ? "Proving…" : "Prove it on-chain"}
-          </button>
-          {error && <p className="refusal" role="alert">{error}</p>}
-        </form>
-        <div className="examples">
-          <span>Or try</span>
-          {EXAMPLES.map((ex) => (
-            <button
-              key={ex.hash}
-              className="link"
-              disabled={state.running}
-              onClick={() => {
-                setNetwork(ex.network);
-                setHash(ex.hash);
-                setCall(!!ex.call);
-                start(ex.network, ex.hash, !!ex.call);
-              }}
-            >
-              {ex.label}
-            </button>
-          ))}
-        </div>
+        </motion.section>
+        <Certificate network={submitted?.network ?? network} hash={submitted?.hash} steps={state.steps} result={state.result} error={state.error} running={state.running} />
       </div>
-      <Certificate network={submitted?.network ?? network} hash={submitted?.hash} steps={state.steps} result={state.result} error={state.error} running={state.running} />
-    </section>
+    </>
   );
 }
 
@@ -146,21 +173,30 @@ function Certificate(props: { network: NetworkName; hash?: string; steps: Step[]
 
   if (!hash) {
     return (
-      <aside className="certificate certificate-empty" aria-label="Proof">
+      <motion.aside className="d-card d-cert d-cert-empty" aria-label="Proof" {...rise(1)}>
         <Seal orgs={trust.orgs.map((o) => o.name)} signed={[]} threshold={trust.threshold} state="idle" label={network === "mainnet" ? "Mainnet" : "Testnet"} sub="trust set" />
         <p>
           {network === "mainnet"
             ? "Mainnet ledgers are certified by tier-1: 7 of these 10 organizations, each with 2 of its 3 validators."
             : "Testnet ledgers are certified by SDF's validators, 2 of 3."}
         </p>
-      </aside>
+        <p className="d-muted">Start a proof and each link of the chain checks off here as the registry verifies it.</p>
+      </motion.aside>
     );
   }
 
   const tx = result ? ("tx" in result.proven ? result.proven.tx : result.proven) : undefined;
 
   return (
-    <aside className="certificate" aria-label="Proof" aria-live="polite">
+    <motion.aside className="d-card d-cert" aria-label="Proof" aria-live="polite" {...rise(1)}>
+      <header className="d-cert-head">
+        <span className="d-ico"><ShieldCheck size={16} /></span>
+        <h2>Certificate</h2>
+        <span className={`d-state s-${sealState}`}>
+          {sealState === "working" ? <LoaderCircle size={13} className="d-spin" /> : sealState === "certified" ? <CircleCheck size={13} /> : sealState === "refused" ? <CircleX size={13} /> : null}
+          {result ? "Proven" : { idle: "Ready", working: "Working", certified: "Certified", refused: "Refused" }[sealState]}
+        </span>
+      </header>
       <Seal
         orgs={trust.orgs.map((o) => o.name)}
         signed={signed}
@@ -170,11 +206,11 @@ function Certificate(props: { network: NetworkName; hash?: string; steps: Step[]
         sub={network}
         caption={earlier ? `Ledger certified earlier from ${trust.threshold} of ${trust.orgs.length} organizations' signatures` : undefined}
       />
-      <ol className="chain">
+      <ol className="d-chain">
         <Link done={!!find} active={!find && running} title="Find the transaction">
           {find ? <>In {network} ledger <a href={expert(network, "ledger", ledger!)}>{ledger?.toLocaleString("en-US")}</a>.</> : `Looking up ${short(hash, 8)}…`}
           {waiting && wait?.data && (
-            <p className="wait">
+            <p className="d-wait">
               Its proof comes from checkpoint {String(wait.data.checkpoint)}. The history archive publishes it in about{" "}
               {String(wait.data.minutes)} min; this page keeps going on its own.
             </p>
@@ -209,58 +245,65 @@ function Certificate(props: { network: NetworkName; hash?: string; steps: Step[]
           {proved ? "Found by its hash, with its outcome, and decoded on-chain." : "A transaction's hash covers the network and every byte it signed."}
         </Link>
       </ol>
-      {error && <p className="refusal" role="alert">{error}</p>}
-      {tx && result && <Facts network={network} tx={tx} call={"tx" in result.proven ? result.proven : undefined} />}
-    </aside>
+      {error && <p className="d-refusal" role="alert"><CircleX size={15} />{error}</p>}
+      <AnimatePresence>{tx && result && <Facts network={network} tx={tx} call={"tx" in result.proven ? result.proven : undefined} />}</AnimatePresence>
+    </motion.aside>
   );
 }
 
 function Link(props: { done: boolean; active: boolean; title: string; tx?: string; children: React.ReactNode }) {
+  const cls = props.done ? "done" : props.active ? "active" : "";
   return (
-    <li className={props.done ? "done" : props.active ? "active" : ""}>
-      <h3>{props.title}</h3>
-      <div>{props.children}</div>
-      {props.tx && (
-        <a className="txlink" href={expert("testnet", "tx", props.tx)}>
-          Testnet transaction {short(props.tx, 5)}
-        </a>
-      )}
+    <li className={cls}>
+      <span className="d-chain-mark" aria-hidden="true">
+        {props.done ? <CircleCheck size={18} /> : props.active ? <LoaderCircle size={18} className="d-spin" /> : <i />}
+      </span>
+      <div>
+        <h3>{props.title}</h3>
+        <div className="d-chain-body">{props.children}</div>
+        {props.tx && (
+          <a className="d-txlink" href={expert("testnet", "tx", props.tx)} target="_blank" rel="noreferrer">
+            Testnet transaction {short(props.tx, 5)} <ArrowUpRight size={12} />
+          </a>
+        )}
+      </div>
     </li>
   );
 }
 
 function Facts({ network, tx, call }: { network: NetworkName; tx: ProvenTx; call?: { return_value: string; events: { contract?: string; topics: string[]; data: string }[] } }) {
   return (
-    <div className="facts">
-      <p className={tx.success ? "verdict ok" : "verdict failed"}>
-        {tx.success ? "Succeeded" : "Failed"} on {network}, {when(tx.close_time)}
+    <motion.div className="d-facts" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: EASE }}>
+      <p className={tx.success ? "d-verdict ok" : "d-verdict no"}>
+        {tx.success ? <CircleCheck size={20} /> : <CircleX size={20} />}
+        {tx.success ? "Succeeded" : "Failed"} on {network}
+        <small>{when(tx.close_time)}</small>
       </p>
-      <dl>
+      {tx.payments.length > 0 && (
+        <ul className="d-payments">
+          {tx.payments.map((p) => (
+            <li key={p.op}>
+              <b>{amount(p.amount)} <span>{p.code ? hexText(p.code) : "XLM"}</span></b>
+              <span>to <span className="m">{short(gAddress(p.to), 6)}</span>{p.to_muxed_id && <> (muxed ID {p.to_muxed_id})</>}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      <dl className="d-dl">
         <dt>Transaction</dt>
-        <dd className="mono"><a href={expert(network, "tx", tx.hash)}>{short(tx.hash, 10)}</a></dd>
+        <dd className="m"><a href={expert(network, "tx", tx.hash)} target="_blank" rel="noreferrer">{short(tx.hash, 10)}</a><CopyButton text={tx.hash} /></dd>
         <dt>Source</dt>
-        <dd className="mono">{short(gAddress(tx.source), 8)}</dd>
+        <dd className="m">{short(gAddress(tx.source), 8)}<CopyButton text={gAddress(tx.source)} /></dd>
         <dt>Memo</dt>
         <dd>{memoText(tx.memo)}</dd>
         <dt>Fee</dt>
         <dd>{amount(tx.fee_charged)} XLM, {tx.operations} operation{tx.operations === 1 ? "" : "s"}</dd>
       </dl>
-      {tx.payments.length > 0 && (
-        <ul className="payments">
-          {tx.payments.map((p) => (
-            <li key={p.op}>
-              <strong>{amount(p.amount)} {p.code ? hexText(p.code) : "XLM"}</strong> to <span className="mono">{short(gAddress(p.to), 6)}</span>
-              {p.to_muxed_id && <> (muxed ID {p.to_muxed_id})</>}
-            </li>
-          ))}
-        </ul>
-      )}
       {call && (
-        <p className="events">
-          The call's return value and all {call.events.length} contract event{call.events.length === 1 ? "" : "s"} are proven too,
-          as XDR a contract can decode.
+        <p className="d-muted">
+          The call's return value and all {call.events.length} contract event{call.events.length === 1 ? "" : "s"} are proven too, as XDR a contract can decode.
         </p>
       )}
-    </div>
+    </motion.div>
   );
 }

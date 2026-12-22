@@ -37,8 +37,8 @@ export function Seal(props: { orgs: string[]; signed: string[]; threshold: numbe
           <path id="microtext" d={arc(112, -Math.PI / 2, Math.PI * 1.5 - 0.0001)} />
         </defs>
         <text className="seal-micro">
-          <textPath href="#microtext">
-            {Array.from({ length: 6 }, () => "EXTERNALIZE · SIGNED BY A QUORUM OF THE TRUST SET · ").join("")}
+          <textPath href="#microtext" textLength={Math.round(2 * Math.PI * 112) - 4} lengthAdjust="spacing">
+            {Array.from({ length: 4 }, () => "EXTERNALIZE · SIGNED BY A QUORUM OF THE TRUST SET · ").join("")}
           </textPath>
         </text>
         {orgs.map((o, i) => {
