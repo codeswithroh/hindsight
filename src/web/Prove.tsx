@@ -1,8 +1,8 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import demo from "../../deployments/demo.json";
 import testnetTrust from "../core/trust-testnet.json";
 import mainnetTrust from "../core/trust-mainnet.json";
-import { api, expert, short, useJob, type NetworkName, type Step } from "./api.ts";
+import { expert, short, useRun, type NetworkName, type Step } from "./api.ts";
 import { amount, gAddress, hexText, memoText, when, type RawMemo } from "./format.ts";
 import { Seal, type SealState } from "./Seal.tsx";
 
@@ -34,35 +34,38 @@ const EXAMPLES: { label: string; network: NetworkName; hash: string; call?: bool
 const TRUST = { testnet: testnetTrust, mainnet: mainnetTrust };
 
 export function Prove() {
-  const [network, setNetwork] = useState<NetworkName>("mainnet");
-  const [hash, setHash] = useState("");
-  const [call, setCall] = useState(false);
-  const [job, setJob] = useState<string>();
+  // A link can name the transaction: /app/prove?network=mainnet&tx=…&run=1
+  const params = new URLSearchParams(location.search);
+  const [network, setNetwork] = useState<NetworkName>(params.get("network") === "testnet" ? "testnet" : "mainnet");
+  const [hash, setHash] = useState(params.get("tx") ?? "");
+  const [call, setCall] = useState(params.get("call") === "1");
   const [error, setError] = useState<string>();
   const [submitted, setSubmitted] = useState<{ network: NetworkName; hash: string }>();
-  const state = useJob<Result>(job);
+  const state = useRun<Result>();
 
-  async function start(n: NetworkName, h: string, isCall: boolean) {
+  function start(n: NetworkName, h: string, isCall: boolean) {
     setError(undefined);
-    setJob(undefined);
     const clean = h.trim().toLowerCase();
     if (!/^[0-9a-f]{64}$/.test(clean)) return setError("A transaction hash is 64 hexadecimal characters.");
     setSubmitted({ network: n, hash: clean });
-    try {
-      const { job } = await api<{ job: string }>("/prove", { body: { network: n, hash: clean, call: isCall } });
-      setJob(job);
-    } catch (e) {
-      setError((e as Error).message);
-    }
+    state.start("/prove", { network: n, hash: clean, call: isCall });
   }
+
+  const autorun = useRef(params.get("run") === "1");
+  useEffect(() => {
+    if (autorun.current) {
+      autorun.current = false;
+      start(network, hash, call);
+    }
+  });
 
   return (
     <section className="prove" id="prove" aria-labelledby="prove-title">
       <div className="prove-intro">
-        <h1 id="prove-title">Contracts can't see payments. Now they can check them.</h1>
+        <h1 id="prove-title" className="view-title">Prove a transaction</h1>
         <p className="lede">
-          Hindsight proves any Stellar transaction inside a Soroban contract, from the validators' own signatures. No
-          oracle, no indexer, nobody to trust. A contract on testnet can even check what happened on mainnet.
+          Paste any transaction from mainnet or testnet. The registry on testnet checks the validators' signatures for its
+          ledger, then finds the transaction in that ledger's results and decodes it on-chain.
         </p>
         <form
           className="prove-form"

@@ -59,12 +59,33 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 28px; }
 .masthead nav a { color: var(--ink-2); text-decoration: none; font-weight: 500; }
 .masthead nav a:hover { color: var(--ink); text-decoration: underline; }
 
-/* ---- Prove (the hero) ---- */
+/* ---- Landing hero ---- */
+.masthead nav { align-items: center; }
+.masthead nav a.primary { color: var(--sheet); text-decoration: none; margin-top: 0; }
+.hero {
+  display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: 64px;
+  padding: 48px 0 96px; align-items: center;
+}
+.actions { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+a.primary, a.secondary { display: inline-block; text-decoration: none; }
+.secondary {
+  background: transparent; color: var(--ink); border: 1.5px solid var(--ink); border-radius: 8px;
+  padding: 12.5px 20px; font-weight: 700; font-size: 17px;
+}
+.secondary:hover { background: var(--sheet); color: var(--violet); border-color: var(--violet); }
+.specimen { transform: rotate(0.6deg); }
+.specimen-no { text-align: center; margin: 0 0 6px; font-size: 13px; letter-spacing: 0.04em; color: var(--ink-2); }
+.specimen dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 14px 0 12px; font-size: 15px; }
+.specimen dt { color: var(--ink-2); }
+.specimen dd { margin: 0; }
+.specimen .link { font-weight: 600; }
+
+/* ---- Prove ---- */
 .prove {
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.02fr); gap: 56px;
-  padding: 40px 0 88px; align-items: start;
+  padding: 8px 0 40px; align-items: start;
 }
-.prove h1 {
+.hero h1 {
   font-size: clamp(40px, 5.4vw, 70px); line-height: 0.98; letter-spacing: -0.035em; margin: 0 0 22px;
   font-weight: 800; font-variation-settings: "wdth" 85; text-wrap: balance;
 }
@@ -175,7 +196,71 @@ section { scroll-margin-top: 20px; }
 }
 .section-head p { font-size: 18px; color: var(--ink-2); margin: 0; text-wrap: pretty; }
 
-.checkout, .how, .build, .registries { padding: 72px 0; border-top: 1.5px solid var(--ink); }
+.pitch, .how, .build, .registries { padding: 72px 0; border-top: 1.5px solid var(--ink); }
+
+/* ---- Landing: Checkout pitch and closing ---- */
+.steps { list-style: none; counter-reset: link; padding: 0; margin: 0 0 32px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
+.steps li { counter-increment: link; border-top: 3px solid var(--ink); padding-top: 14px; }
+.steps li::before { content: counter(link); font-weight: 800; font-size: 28px; color: var(--violet); display: block; line-height: 1; margin-bottom: 8px; }
+.steps h3 { margin: 0 0 6px; font-size: 19px; }
+.steps p { margin: 0; color: var(--ink-2); font-size: 15px; }
+.closing { padding: 80px 0 90px; border-top: 1.5px solid var(--ink); text-align: center; display: grid; justify-items: center; gap: 6px; }
+.closing h2 { font-size: clamp(30px, 4vw, 52px); line-height: 1.02; letter-spacing: -0.03em; margin: 0; font-weight: 800; font-variation-settings: "wdth" 86; max-width: 16em; text-wrap: balance; }
+.closing p { color: var(--ink-2); margin: 6px 0 18px; }
+.closing .primary { justify-self: center; }
+
+/* ---- App shell ---- */
+.appbar {
+  background: var(--ink); color: var(--sheet); padding: 14px 28px;
+  display: flex; align-items: center; gap: 36px; flex-wrap: wrap;
+}
+.appbar .wordmark { color: var(--sheet); font-size: 20px; }
+.appbar .wordmark svg { stroke: var(--sheet); }
+.appbar .wordmark svg path { stroke: #5fd39a; }
+.appbar nav { display: flex; gap: 6px; }
+.appbar nav a { color: #c9d4cd; text-decoration: none; font-weight: 600; padding: 7px 14px; border-radius: 999px; }
+.appbar nav a:hover { color: var(--sheet); background: rgba(255, 255, 255, 0.08); }
+.appbar nav a[aria-current="page"] { background: var(--sheet); color: var(--ink); }
+.appbar :focus-visible { outline-color: #b9a9ff; }
+.pulse { margin: 0 0 0 auto; font-family: var(--mono); font-size: 13px; color: #c9d4cd; display: flex; align-items: center; gap: 8px; font-variant-numeric: tabular-nums; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: #6b7a8c; }
+.dot.live { background: #5fd39a; box-shadow: 0 0 0 0 rgba(95, 211, 154, 0.6); animation: ping 2.4s ease-out infinite; }
+@keyframes ping { 70% { box-shadow: 0 0 0 7px rgba(95, 211, 154, 0); } 100% { box-shadow: 0 0 0 0 rgba(95, 211, 154, 0); } }
+@media (prefers-reduced-motion: reduce) { .dot.live { animation: none; } }
+.view { max-width: 1180px; margin: 0 auto; padding: 36px 28px 80px; }
+.view-title { font-size: clamp(30px, 3.4vw, 42px) !important; line-height: 1.05 !important; letter-spacing: -0.03em; margin: 0 0 10px !important; font-weight: 800; font-variation-settings: "wdth" 88; }
+.view-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; margin-bottom: 28px; }
+.view-head p { margin: 0; color: var(--ink-2); max-width: 36em; }
+.view .lede { font-size: 17px; margin-bottom: 24px; }
+.view .section-head { margin-bottom: 26px; }
+
+.panels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; margin-bottom: 34px; }
+.panel {
+  background: var(--sheet); border: 1.5px solid var(--ink); border-radius: 4px; padding: 20px 22px 18px; position: relative;
+}
+.panel::before { content: ""; position: absolute; inset: 5px; border: 1px solid var(--engrave); border-radius: 2px; pointer-events: none; opacity: 0.6; }
+.panel h2 { margin: 0 0 8px; font-size: 15px; font-weight: 700; color: var(--ink-2); }
+.figure { margin: 0 0 6px; font-size: 36px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+.figure span { font-size: 17px; color: var(--ink-2); font-weight: 700; letter-spacing: 0; }
+.panel-note { margin: 0 0 4px; font-size: 14px; color: var(--ink-2); }
+
+.columns { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 34px; align-items: start; }
+.ledgerbook h2 { font-size: 22px; letter-spacing: -0.02em; margin: 0 0 10px; padding-bottom: 8px; border-bottom: 2px solid var(--ink); }
+.muted { color: var(--ink-2); }
+.feed { list-style: none; padding: 0; margin: 0; }
+.feed li { display: grid; gap: 2px; padding: 10px 0 10px 26px; border-bottom: 1px solid var(--rule); position: relative; font-size: 15px; }
+.feed li::before { position: absolute; left: 2px; top: 11px; font-weight: 800; }
+.feed-certified::before { content: "✓"; color: var(--ok); }
+.feed-opened::before { content: "○"; color: var(--violet); }
+.feed-paid::before { content: "●"; color: var(--ok); }
+.feed-when { font-size: 13px; color: var(--ink-2); }
+.invoices { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
+.invoices th, .invoices td { text-align: left; padding: 10px 10px 10px 0; border-bottom: 1px solid var(--rule); }
+.invoices thead th { font-size: 13px; color: var(--ink-2); font-weight: 600; }
+.invoices .num { text-align: right; padding-right: 18px; white-space: nowrap; }
+.tag { font-size: 13px; font-weight: 700; padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
+.tag.paid { background: rgba(23, 121, 74, 0.12); color: var(--ok); }
+.tag.open { background: rgba(75, 59, 143, 0.1); color: var(--violet); }
 
 /* ---- Checkout ---- */
 .counter { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 48px; align-items: start; }
@@ -232,7 +317,11 @@ section { scroll-margin-top: 20px; }
 
 /* ---- Narrow screens ---- */
 @media (max-width: 920px) {
-  .prove, .counter { grid-template-columns: 1fr; gap: 36px; }
+  .prove, .counter, .hero, .columns, .panels, .steps { grid-template-columns: 1fr; gap: 36px; }
+  .panels { gap: 16px; }
+  .specimen { transform: none; }
+  .pulse { margin-left: 0; width: 100%; }
+  .appbar { gap: 14px 24px; }
   .links { grid-template-columns: 1fr; gap: 22px; }
   .links li { margin-right: 0; }
   .uses { grid-template-columns: 1fr; }
@@ -240,7 +329,9 @@ section { scroll-margin-top: 20px; }
   .registries td:nth-child(4), .registries th:nth-child(4) { display: none; }
 }
 @media (max-width: 520px) {
-  main, .masthead { padding-left: 18px; padding-right: 18px; }
+  main, .masthead, .view, .appbar { padding-left: 18px; padding-right: 18px; }
+  .invoices th:nth-child(4), .invoices td:nth-child(4) { display: none; }
+  .appbar nav a { padding: 6px 10px; }
   .certificate { padding: 22px 18px; }
   .slip-pay { grid-template-columns: 1fr; }
   .row { grid-template-columns: 1fr; }

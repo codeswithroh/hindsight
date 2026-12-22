@@ -1,9 +1,15 @@
 // The browser side of server/api.ts.
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import type { Step } from "../core/hindsight.ts";
 
 export type { Step };
+
+export interface Status {
+  networks: { network: "testnet" | "mainnet"; registry: string; latest: number; archived: number; newest: number; orgs: number; threshold: number }[];
+  checkout: string;
+  invoices: number;
+}
 export type NetworkName = "testnet" | "mainnet";
 
 export async function api<T>(path: string, init?: { method?: string; body?: unknown }): Promise<T> {
@@ -17,35 +23,70 @@ export async function api<T>(path: string, init?: { method?: string; body?: unkn
   return json as T;
 }
 
-export interface JobState<T> {
+export interface RunState<T> {
   steps: Step[];
   result?: T;
   error?: string;
   running: boolean;
 }
 
-/** Follows a server job's steps as they happen. */
-export function useJob<T>(id: string | undefined): JobState<T> {
-  const [state, setState] = useState<JobState<T>>({ steps: [], running: false });
-  const source = useRef<EventSource | undefined>(undefined);
-  useEffect(() => {
-    if (!id) return;
+/**
+ * Starts long server work and follows its steps as they stream back, one
+ * JSON line each. When the server answers "again" (the history archive isn't
+ * out yet), it asks again after a pause and keeps the steps so far.
+ */
+export function useRun<T>(): RunState<T> & { start: (path: string, body: unknown) => void } {
+  const [state, setState] = useState<RunState<T>>({ steps: [], running: false });
+  const current = useRef<AbortController | undefined>(undefined);
+
+  const start = useCallback((path: string, body: unknown) => {
+    current.current?.abort();
+    const ctl = new AbortController();
+    current.current = ctl;
     setState({ steps: [], running: true });
-    const es = new EventSource(`/api/jobs/${id}`);
-    source.current = es;
-    es.addEventListener("step", (e) => setState((s) => ({ ...s, steps: [...s.steps, JSON.parse((e as MessageEvent).data)] })));
-    es.addEventListener("result", (e) => {
-      setState((s) => ({ ...s, result: JSON.parse((e as MessageEvent).data), running: false }));
-      es.close();
+    const finish = (patch: Partial<RunState<T>>) => setState((s) => ({ ...s, ...patch, running: false }));
+
+    const attempt = async (): Promise<void> => {
+      const res = await fetch(`/api${path}`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(body),
+        signal: ctl.signal,
+      });
+      if (!res.ok || !res.body) {
+        const json = await res.json().catch(() => ({}));
+        return finish({ error: json.error ?? `The server answered ${res.status}.` });
+      }
+      const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+      let buffer = "";
+      for (;;) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += value;
+        let nl: number;
+        while ((nl = buffer.indexOf("\n")) >= 0) {
+          const line = buffer.slice(0, nl).trim();
+          buffer = buffer.slice(nl + 1);
+          if (!line) continue;
+          const { event, data } = JSON.parse(line);
+          if (event === "step") setState((s) => ({ ...s, steps: [...s.steps, data] }));
+          else if (event === "result") return finish({ result: data });
+          else if (event === "error") return finish({ error: data.message });
+          else if (event === "again") {
+            await new Promise((r) => setTimeout(r, data.after * 1000));
+            if (!ctl.signal.aborted) return attempt();
+            return;
+          }
+        }
+      }
+      finish({ error: "The connection to the server closed early. Try again." });
+    };
+    attempt().catch((e: Error) => {
+      if (!ctl.signal.aborted) finish({ error: `Lost the connection to the server: ${e.message}` });
     });
-    es.addEventListener("error", (e) => {
-      const data = (e as MessageEvent).data;
-      setState((s) => ({ ...s, error: data ? JSON.parse(data).message : "Lost the connection to the local server.", running: false }));
-      es.close();
-    });
-    return () => es.close();
-  }, [id]);
-  return state;
+  }, []);
+
+  return { ...state, start };
 }
 
 export const expert = (net: NetworkName | "testnet", kind: "tx" | "contract" | "account" | "ledger", id: string | number) =>

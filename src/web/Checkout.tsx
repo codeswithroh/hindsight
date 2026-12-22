@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { renderSVG } from "uqr";
-import { api, expert, short, useJob, type NetworkName } from "./api.ts";
+import { api, expert, short, useRun, type NetworkName } from "./api.ts";
 import deployment from "../../deployments/testnet.json";
 import { amount, gAddress } from "./format.ts";
 
@@ -59,7 +59,7 @@ export function Checkout() {
         },
       });
       setInvoice({ id: r.invoice.id, tx: r.tx });
-      history.replaceState(null, "", `?invoice=${r.invoice.id}#checkout`);
+      history.replaceState(null, "", `/app/checkout?invoice=${r.invoice.id}`);
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -70,11 +70,10 @@ export function Checkout() {
   return (
     <section className="checkout" id="checkout" aria-labelledby="checkout-title">
       <header className="section-head">
-        <h2 id="checkout-title">Get paid from any wallet or exchange. Settle on-chain.</h2>
+        <h1 id="checkout-title" className="view-title">Open an invoice</h1>
         <p>
-          An exchange can't call your contract. It can send a payment with a memo. Checkout opens an invoice with a memo,
-          watches for the payment, and settles the invoice from its proof. Nobody in between is trusted, including this
-          server: it only pays the fees.
+          Anyone can pay it from any wallet or exchange with its memo. Once the payment's ledger is in the history archive,
+          the invoice settles on-chain from the payment's proof. This server only pays the fees.
         </p>
       </header>
       <div className="counter">
@@ -135,8 +134,7 @@ function Slip({ id, openTx }: { id: number; openTx?: string }) {
   const [status, setStatus] = useState<InvoiceStatus>();
   const [paying, setPaying] = useState(false);
   const [payError, setPayError] = useState<string>();
-  const [job, setJob] = useState<string>();
-  const settling = useJob<{ result: unknown; hash: string }>(job);
+  const settling = useRun<{ result: unknown; hash: string }>();
   const started = useRef(false);
 
   useEffect(() => {
@@ -160,7 +158,7 @@ function Slip({ id, openTx }: { id: number; openTx?: string }) {
   useEffect(() => {
     if (status?.payment && !status.receipt && !started.current) {
       started.current = true;
-      api<{ job: string }>(`/invoices/${id}/settle`, { body: { hash: status.payment } }).then((r) => setJob(r.job));
+      settling.start(`/invoices/${id}/settle`, { hash: status.payment });
     }
   }, [status, id]);
 

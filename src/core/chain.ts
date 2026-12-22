@@ -15,7 +15,8 @@ import { archivePath } from "./proof.ts";
 export { deployment };
 
 const ROOT = join(dirname(new URL(import.meta.url).pathname), "..", "..");
-const CACHE = join(ROOT, ".cache", "archive");
+// On Vercel only /tmp is writable, and each instance keeps its own cache.
+const CACHE = process.env.VERCEL ? "/tmp/hindsight-archive" : join(ROOT, ".cache", "archive");
 
 export const explorer = (kind: "tx" | "contract" | "account", id: string) =>
   `https://stellar.expert/explorer/testnet/${kind}/${id}`;
@@ -177,20 +178,75 @@ export type WalletName = "relayer" | "merchant" | "customer";
  */
 export async function testWallet(name: WalletName): Promise<Keypair> {
   if (name === "relayer" && process.env.HINDSIGHT_RELAYER_SECRET) return Keypair.fromSecret(process.env.HINDSIGHT_RELAYER_SECRET);
+  if (process.env.VERCEL) return instanceWallet(name);
   const file = join(ROOT, ".stellar", "wallets.json");
   const all: Record<string, { public: string; secret: string }> = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : {};
   const legacy = join(ROOT, ".stellar", "relayer.json");
   if (!all.relayer && existsSync(legacy)) all.relayer = JSON.parse(readFileSync(legacy, "utf8"));
   if (all[name]) return Keypair.fromSecret(all[name]!.secret);
-  const kp = Keypair.random();
-  const res = await retry(() => fetch(`https://friendbot.stellar.org/?addr=${kp.publicKey()}`));
-  if (!res.ok) throw new Error(`Friendbot answered ${res.status}`);
+  const kp = await funded();
   all[name] = { public: kp.publicKey(), secret: kp.secret() };
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, JSON.stringify(all, null, 2), { mode: 0o600 });
   return kp;
 }
 
+async function funded(): Promise<Keypair> {
+  const kp = Keypair.random();
+  const res = await retry(() => fetch(`https://friendbot.stellar.org/?addr=${kp.publicKey()}`));
+  if (!res.ok) throw new Error(`Friendbot answered ${res.status}`);
+  return kp;
+}
+
+/**
+ * A hosted server keeps no keys: each instance makes its own wallets in
+ * memory. That also gives each instance its own relayer, so instances never
+ * share a sequence number or a staged transaction set.
+ */
+const instance = new Map<WalletName, Promise<Keypair>>();
+function instanceWallet(name: WalletName): Promise<Keypair> {
+  let kp = instance.get(name);
+  if (!kp) {
+    kp = funded();
+    kp.catch(() => instance.delete(name));
+    instance.set(name, kp);
+  }
+  return kp;
+}
+
 export const relayer = () => testWallet("relayer");
+
+export interface ChainEvent {
+  contract: string;
+  ledger: number;
+  at: string;
+  tx: string;
+  topics: unknown[];
+  value: unknown;
+}
+
+/** Recent events from the given testnet contracts, oldest first. RPC keeps about a week. */
+export async function recentEvents(contracts: string[], since: number): Promise<ChainEvent[]> {
+  const net = HOME;
+  const latest = await latestLedger(net);
+  const out: ChainEvent[] = [];
+  let params: Record<string, unknown> = {
+    startLedger: Math.max(since, latest - 17_280 * 6),
+    xdrFormat: "json",
+    filters: [{ type: "contract", contractIds: contracts }],
+    pagination: { limit: 500 },
+  };
+  // RPC scans a bounded window per request and hands back a cursor to go on.
+  for (let i = 0; i < 20; i++) {
+    const r = await rpcCall<{ events: Record<string, unknown>[]; cursor?: string; latestLedger: number }>(net, "getEvents", params);
+    for (const e of r.events) {
+      out.push({ contract: e.contractId as string, ledger: e.ledger as number, at: e.ledgerClosedAt as string, tx: e.txHash as string, topics: e.topicJson as unknown[], value: e.valueJson });
+    }
+    const cursorLedger = r.cursor ? Number(BigInt(r.cursor.split("-")[0]!) >> 32n) : latest;
+    if (!r.cursor || cursorLedger >= r.latestLedger - 1) break;
+    params = { xdrFormat: "json", filters: params.filters, pagination: { cursor: r.cursor, limit: 500 } };
+  }
+  return out;
+}
 
 export { NETWORKS };

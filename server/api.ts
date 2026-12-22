@@ -1,10 +1,11 @@
-// The local API behind the web app, mounted by vite.config.ts at /api.
-// Proving needs history archive files (no CORS) and a funded testnet key, so
-// it runs here, in Node. Long work runs as jobs whose steps stream over SSE.
+// The API behind the web app: mounted by vite.config.ts at /api locally, and
+// run as one Vercel function (server/vercel.ts) when hosted. Proving needs
+// history archive files (no CORS) and a funded testnet key, so it runs in
+// Node. Long work streams its steps back in the response itself.
 
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { StrKey } from "@stellar/stellar-sdk";
-import { archivedLedger, deployment, findTx, latestLedger, read, testWallet, type WalletName } from "../src/core/chain.ts";
+import { archivedLedger, deployment, findTx, latestLedger, read, recentEvents, testWallet, type ChainEvent, type WalletName } from "../src/core/chain.ts";
 import {
   findPayment,
   fromStroops,
@@ -21,23 +22,12 @@ import { ensureArchived, proveCall, proveTransaction, type Step } from "../src/c
 import { NETWORKS, type NetworkName } from "../src/core/networks.ts";
 import { checkpointOf } from "../src/core/proof.ts";
 
-// ---- Jobs -----------------------------------------------------------------
-
-interface Job {
-  id: string;
-  steps: Step[];
-  done: boolean;
-  result?: unknown;
-  error?: string;
-  listeners: Set<(event: string, data: unknown) => void>;
-}
-
-const jobs = new Map<string, Job>();
+// ---- Runs -----------------------------------------------------------------
 
 /**
- * One relayer key sends every transaction, and staging keys its state by
- * that key, so chain writes run one at a time. Waiting for the archive
- * happens outside the lock.
+ * One relayer key sends every transaction from this process, and staging
+ * keys its state by that key, so chain writes run one at a time. Waiting for
+ * the archive happens outside the lock.
  */
 let chainLock: Promise<unknown> = Promise.resolve();
 function exclusive<T>(work: () => Promise<T>): Promise<T> {
@@ -46,28 +36,27 @@ function exclusive<T>(work: () => Promise<T>): Promise<T> {
   return run;
 }
 
-function startJob(work: (step: (s: Step) => void) => Promise<unknown>): Job {
-  const job: Job = { id: Math.random().toString(36).slice(2, 10), steps: [], done: false, listeners: new Set() };
-  jobs.set(job.id, job);
-  const emit = (event: string, data: unknown) => job.listeners.forEach((l) => l(event, data));
-  const step = (s: Step) => {
-    job.steps.push(s);
-    emit("step", s);
-  };
-  work(step).then(
-    (result) => {
-      job.result = result;
-      job.done = true;
-      emit("result", result);
-    },
-    (e: Error) => {
-      job.error = friendly(e);
-      job.done = true;
-      emit("error", { message: job.error });
-    },
-  );
-  setTimeout(() => jobs.delete(job.id), 60 * 60_000);
-  return job;
+/** The archive hasn't published yet and this request has waited long enough: the page asks again. */
+class AskAgain extends Error {}
+
+/** How long one request may wait for the archive. A hosted function runs for at most 300 s. */
+const WAIT_BUDGET = 110_000;
+
+/**
+ * Long work answers with a stream of JSON lines, one per step, then a result,
+ * an error, or "again" (the page repeats the request after a pause). Nothing
+ * outlives the request, so it works the same on one machine and on many.
+ */
+async function run(res: ServerResponse, work: (step: (s: Step) => void) => Promise<unknown>) {
+  res.writeHead(200, { "content-type": "application/x-ndjson", "cache-control": "no-store", "x-accel-buffering": "no" });
+  const write = (event: string, data: unknown) => res.write(JSON.stringify({ event, data: toJson(data) }) + "\n");
+  try {
+    write("result", await work((s) => write("step", s)));
+  } catch (e) {
+    if (e instanceof AskAgain) write("again", { after: 15 });
+    else write("error", { message: friendly(e as Error) });
+  }
+  res.end();
 }
 
 function friendly(e: Error): string {
@@ -87,15 +76,43 @@ async function archiveEta(net: NetworkName, ledger: number) {
 
 /** Waits for the archive to publish what a ledger's proof needs, reporting progress. */
 async function waitForArchive(net: NetworkName, ledger: number, step: (s: Step) => void) {
+  const until = Date.now() + WAIT_BUDGET;
   for (let i = 0; ; i++) {
     try {
       return await ensureArchived(net, ledger);
     } catch (e) {
       if (!/archive is at/.test(String(e))) throw e;
       if (i % 2 === 0) step({ at: new Date().toISOString(), text: `Waiting for the ${net} history archive: ${(e as Error).message}`, phase: "wait", data: await archiveEta(net, ledger) });
+      if (Date.now() + 20_000 > until) throw new AskAgain();
       await new Promise((r) => setTimeout(r, 20_000));
     }
   }
+}
+
+// ---- Activity -------------------------------------------------------------
+
+const memo = new Map<string, { until: number; value: Promise<unknown> }>();
+function cached<T>(key: string, ms: number, load: () => Promise<T>): Promise<T> {
+  const hit = memo.get(key);
+  if (hit && hit.until > Date.now()) return hit.value as Promise<T>;
+  const value = load();
+  value.catch(() => memo.delete(key));
+  memo.set(key, { until: Date.now() + ms, value });
+  return value;
+}
+
+/** Turns a contract event, as RPC gives it in JSON, into what happened. */
+function describe(e: ChainEvent): { kind: string; id?: number; ledger?: number; memo?: string; amount?: string; payment?: string } {
+  const t = e.topics as Record<string, unknown>[];
+  const kind = String(t[0]?.symbol ?? "event");
+  const v = e.value as Record<string, unknown>;
+  if (kind === "certified") return { kind, ledger: Number(t[1]?.u32) };
+  if (kind === "opened") return { kind, id: Number(t[1]?.u32), memo: String(v.u64 ?? "") };
+  if (kind === "paid") {
+    const [payment, , amount] = (v.vec as Record<string, unknown>[]) ?? [];
+    return { kind, id: Number(t[1]?.u32), payment: String(payment?.bytes ?? ""), amount: fromStroops(BigInt(String(amount?.i64 ?? 0))) };
+  }
+  return { kind };
 }
 
 // ---- JSON helpers ---------------------------------------------------------
@@ -154,14 +171,13 @@ export async function handle(req: IncomingMessage, res: ServerResponse): Promise
       if (!isNet(b.network) || !isHash(b.hash)) return send(res, 400, { error: "give a network and a 64-character transaction hash" });
       const net = b.network;
       const hash = b.hash.toLowerCase();
-      const job = startJob(async (step) => {
-        const signer = await testWallet("relayer");
+      return run(res, async (step) => {
         const found = await findTx(NETWORKS[net], hash);
         await waitForArchive(net, found.ledger, step);
+        const signer = await testWallet("relayer");
         if (b.call) return exclusive(() => proveCall(net, hash, signer, { submit: true, onStep: step }));
         return exclusive(() => proveTransaction(net, hash, signer, { submit: true, onStep: step }));
       });
-      return send(res, 202, { job: job.id });
     }
 
     // POST /invoices {network, payTo?, code?, issuer?, amount, title} → invoice
@@ -207,7 +223,7 @@ export async function handle(req: IncomingMessage, res: ServerResponse): Promise
     if (req.method === "POST" && settle) {
       const b = await body(req);
       const id = Number(settle[1]);
-      const job = startJob(async (step) => {
+      return run(res, async (step) => {
         const invoice = await getInvoice(id);
         const hash = isHash(b.hash) ? b.hash.toLowerCase() : await findPayment(invoice);
         if (!hash) throw new Error("no payment with this invoice's memo has reached its account yet");
@@ -216,28 +232,30 @@ export async function handle(req: IncomingMessage, res: ServerResponse): Promise
         const signer = await testWallet("relayer");
         return exclusive(() => settleInvoice(id, hash, signer, step));
       });
-      return send(res, 202, { job: job.id });
     }
 
-    // GET /jobs/:id → SSE: every step so far, then live ones, then result or error
-    const j = /^\/jobs\/(\w+)$/.exec(path);
-    if (req.method === "GET" && j) {
-      const job = jobs.get(j[1]!);
-      if (!job) return send(res, 404, { error: "no such job" });
-      res.writeHead(200, { "content-type": "text/event-stream", "cache-control": "no-store", connection: "keep-alive" });
-      const write = (event: string, data: unknown) => res.write(`event: ${event}\ndata: ${JSON.stringify(toJson(data))}\n\n`);
-      job.steps.forEach((s) => write("step", s));
-      if (job.done) {
-        job.error ? write("error", { message: job.error }) : write("result", job.result);
-        return void res.end();
-      }
-      const l = (event: string, data: unknown) => {
-        write(event, data);
-        if (event !== "step") res.end();
+    // GET /invoices → the newest invoices, for the dashboard
+    if (req.method === "GET" && path === "/invoices") {
+      const count = await invoiceCount();
+      const ids = Array.from({ length: Math.min(count, 12) }, (_, i) => count - i);
+      const list = await Promise.all(ids.map(async (id) => invoiceView(await getInvoice(id))));
+      return send(res, 200, { count, invoices: list });
+    }
+
+    // GET /activity → what the registries and Checkout did lately, newest first
+    if (req.method === "GET" && path === "/activity") {
+      const names: Record<string, string> = {
+        [deployment.registries.testnet]: "testnet",
+        [deployment.registries.mainnet]: "mainnet",
+        [deployment.checkout]: "checkout",
       };
-      job.listeners.add(l);
-      req.on("close", () => job.listeners.delete(l));
-      return;
+      const events = await cached("activity", 20_000, () => recentEvents(Object.keys(names), 6_373_000));
+      return send(res, 200, {
+        events: events
+          .map((e) => ({ source: names[e.contract], at: e.at, tx: e.tx, ...describe(e) }))
+          .reverse()
+          .slice(0, 40),
+      });
     }
 
     // GET /wallets → the demo accounts' public keys

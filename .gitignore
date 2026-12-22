@@ -9,3 +9,4 @@ test_snapshots/
 .DS_Store
 proptest-regressions/
 .gstack/
+.vercel/

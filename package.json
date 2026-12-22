@@ -14,13 +14,15 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "verify": "tsx tools/verify.ts"
+    "verify": "tsx tools/verify.ts",
+    "vercel-build": "node scripts/build-vercel.mjs"
   },
   "devDependencies": {
     "@types/node": "22.20.8",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.1",
+    "esbuild": "0.28.2",
     "tsx": "4.23.16",
     "typescript": "5.9.3",
     "vite": "8.4.4",
