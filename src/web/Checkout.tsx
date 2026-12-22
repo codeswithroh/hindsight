@@ -225,10 +225,10 @@ function Slip({ id, openTx }: { id: number; openTx?: string }) {
               : "Certify its ledger from validator signatures"}
         </li>
         <li className={stage > 3 ? "done" : stage === 3 ? "active" : ""}>
-          {status.receipt ? <>Settled: {settling.result ? <a href={expert("testnet", "tx", settling.result.hash)}>{short(settling.result.hash, 6)}</a> : <a href={expert("testnet", "contract", checkoutId)}>see the Checkout contract</a>}</> : "Settle the invoice from the payment's proof"}
+          {status.receipt ? <>Settled: {settling.result?.hash ? <a href={expert("testnet", "tx", settling.result.hash)}>{short(settling.result.hash, 6)}</a> : <a href={expert("testnet", "contract", checkoutId)}>see the Checkout contract</a>}</> : "Settle the invoice from the payment's proof"}
         </li>
       </ol>
-      {settling.error && <p className="refusal" role="alert">{settling.error}</p>}
+      {settling.error && !status.receipt && <p className="refusal" role="alert">{settling.error}</p>}
       {status.receipt && (
         <p className="stamp" role="status">
           Paid. {amount(status.receipt.amount)} {inv.asset.code || "XLM"} from {short(status.receipt.payer, 6)} in ledger {status.receipt.ledger.toLocaleString("en-US")}.

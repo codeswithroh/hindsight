@@ -232,6 +232,8 @@ export async function handle(req: IncomingMessage, res: ServerResponse): Promise
       const id = Number(settle[1]);
       return run(res, async (step) => {
         const invoice = await getInvoice(id);
+        // Asking twice is harmless: a paid invoice answers with its receipt.
+        if (invoice.paid) return { result: await getReceipt(id) };
         const hash = isHash(b.hash) ? b.hash.toLowerCase() : await findPayment(invoice);
         if (!hash) throw new Error("no payment with this invoice's memo has reached its account yet");
         const found = await findTx(NETWORKS[invoice.network], hash);
