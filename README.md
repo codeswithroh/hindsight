@@ -10,6 +10,8 @@ Checkout is built on it: an invoice anyone can pay from any wallet or exchange, 
 
 ## Try it
 
+Live: **https://hindsight-tawny.vercel.app** (the app is at [/app](https://hindsight-tawny.vercel.app/app)). Or run it yourself:
+
 ```bash
 npm install && npm run dev
 ```
@@ -75,7 +77,7 @@ let tx = RegistryClient::new(&env, &registry).prove_tx(&proof);
 contracts/hindsight   the registry: certify, stage, certify_ancestors, prove_tx, prove_call
 contracts/checkout    invoices settled from proofs
 src/core              proof builder (archive files to proofs), the only network code in chain.ts
-server/api.ts         the local API the page uses
+server/api.ts         the API the page uses: Vite middleware locally, one Vercel function hosted
 src/web               the page
 tools                 XDR generator, prove CLI, demo, verify
 ```
