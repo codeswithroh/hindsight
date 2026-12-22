@@ -80,10 +80,12 @@ const record = {
   mainnet: {
     transaction: mainnet.found.hash,
     ledger: mainnet.found.ledger,
+    headerHash: mainnet.certification.hash,
     votes: mainnet.certification.votes,
     txSetBytes: mainnet.certification.txSetBytes,
     certifyTransactions: mainnet.certification.transactions,
     prove: mainnet.proveTx,
+    payment: { amount: usdc.amount, asset: usdc.asset_code ?? "XLM", to: usdc.to },
   },
 };
 writeFileSync(new URL("../deployments/demo.json", import.meta.url), JSON.stringify(record, null, 2) + "\n");

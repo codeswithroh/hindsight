@@ -7,6 +7,9 @@
 //! because the header commits to the result set and each result names the
 //! hash of its transaction.
 //!
+//! Older ledgers can also be certified eight at a time with a zero-knowledge
+//! proof that their headers hash into a certified one (see `zk`).
+//!
 //! The method follows Externalize (github.com/Externalize-Labs/externalize,
 //! Apache-2.0), which verifies the same chain of commitments off-chain.
 
@@ -17,17 +20,22 @@ extern crate alloc;
 use alloc::vec::Vec as AVec;
 use soroban_sdk::{
     contract, contracterror, contractevent, contractimpl, contracttype, panic_with_error, Address, Bytes, BytesN, Env,
-    String, Vec,
+    String, Vec, U256,
 };
+pub use zk::Groth16Proof;
 
 mod ledger;
 mod skip;
 mod stage;
 mod tx;
 mod xdr;
+mod zk;
+mod zk_consts;
 
 #[cfg(test)]
 mod test;
+#[cfg(test)]
+mod zk_test;
 #[cfg(any(test, feature = "testkit"))]
 pub mod testkit;
 
@@ -183,6 +191,10 @@ pub enum Error {
     NotACall = 14,
     /// The return value and events do not match what the result committed to.
     CallMismatch = 15,
+    /// The zero-knowledge proof does not verify.
+    BadProof = 16,
+    /// The header is not in the batch, or its Merkle path does not reach the root.
+    NotInBatch = 17,
 }
 
 #[contracttype]
@@ -191,6 +203,15 @@ enum Key {
     Header(u32),
     Newest,
     Stage(Address),
+    Batch(u32),
+}
+
+#[contractevent(topics = ["batch"], data_format = "vec")]
+pub struct BatchCertified {
+    #[topic]
+    pub end: u32,
+    pub root: U256,
+    pub before: BytesN<32>,
 }
 
 #[contractevent(topics = ["certified"], data_format = "vec")]
@@ -493,6 +514,63 @@ impl Hindsight {
             hash = older_hash;
         }
         store_header(&env, h.seq, &BytesN::from_array(&env, &hash), h.close_time)
+    }
+
+    /// Certifies the eight ledgers ending at certified ledger `end` with a
+    /// Groth16 proof that their headers form a SHA-256 chain into it. Stores
+    /// the Poseidon2 root of their hashes, which `certify_in_batch` opens, and
+    /// certifies ledger `end - 8`, whose hash the oldest header names: the
+    /// anchor for the next batch back. Returns that ledger's number.
+    pub fn certify_batch(env: Env, end: u32, before: BytesN<32>, root: U256, proof: Groth16Proof) -> u32 {
+        let anchor: BytesN<32> = env
+            .storage()
+            .persistent()
+            .get(&Key::Header(end))
+            .unwrap_or_else(|| panic_with_error!(&env, Error::NotCertified));
+        if end <= zk::BATCH {
+            panic_with_error!(&env, Error::BrokenChain);
+        }
+        let root = soroban_sdk::crypto::bn254::Bn254Fr::from_u256(root).to_u256();
+        let (a_hi, a_lo) = zk::halves(&env, &anchor.to_array());
+        let (b_hi, b_lo) = zk::halves(&env, &before.to_array());
+        if !zk::verify(&env, &proof, &[a_hi, a_lo, b_hi, b_lo, root.clone()]) {
+            panic_with_error!(&env, Error::BadProof);
+        }
+        let key = Key::Batch(end);
+        env.storage().persistent().set(&key, &root);
+        env.storage().persistent().extend_ttl(&key, HEADER_TTL, HEADER_TTL);
+        let older = end - zk::BATCH;
+        let key = Key::Header(older);
+        env.storage().persistent().set(&key, &before);
+        env.storage().persistent().extend_ttl(&key, HEADER_TTL, HEADER_TTL);
+        BatchCertified { end, root, before }.publish(&env);
+        older
+    }
+
+    /// Certifies one ledger of a certified batch from its header and the
+    /// Merkle path to the batch's root, siblings from the leaf up.
+    pub fn certify_in_batch(env: Env, header: Bytes, end: u32, path: Vec<U256>) -> Certified {
+        let root: U256 = env
+            .storage()
+            .persistent()
+            .get(&Key::Batch(end))
+            .unwrap_or_else(|| panic_with_error!(&env, Error::NotCertified));
+        let raw = header.to_alloc_vec();
+        let h = ledger::header(&raw).unwrap_or_else(malformed(&env));
+        if h.seq > end || end - h.seq >= zk::BATCH || path.len() != zk::DEPTH {
+            panic_with_error!(&env, Error::NotInBatch);
+        }
+        let index = zk::BATCH - 1 - (end - h.seq);
+        let hash = sha256(&env, &header);
+        if zk::Poseidon2::new(&env).root(&hash, index, &path) != root {
+            panic_with_error!(&env, Error::NotInBatch);
+        }
+        store_header(&env, h.seq, &BytesN::from_array(&env, &hash), h.close_time)
+    }
+
+    /// The Poseidon2 root of the batch ending at `end`, if certified.
+    pub fn batch_root(env: Env, end: u32) -> Option<U256> {
+        env.storage().persistent().get(&Key::Batch(end))
     }
 
     /// Proves a transaction's outcome and contents from its certified ledger.

@@ -9,6 +9,7 @@ import {
   FilePlus2,
   FileText,
   Globe,
+  Layers,
   LayoutDashboard,
   Network,
   Receipt,
@@ -24,6 +25,7 @@ import deployment from "../../deployments/testnet.json";
 import mainnetTrust from "../core/trust-mainnet.json";
 import { expert, short, type NetworkName, type Status } from "./api.ts";
 import { Checkout } from "./Checkout.tsx";
+import { History } from "./History.tsx";
 import { Prove } from "./Prove.tsx";
 import { A, navigate, useLocation } from "./router.tsx";
 import { ago, CardHead, Count, EASE, rise, Skeleton, usePoll, ViewHead } from "./ui.tsx";
@@ -55,6 +57,7 @@ const VIEWS = [
   { path: "/app", label: "Overview", icon: LayoutDashboard, title: "Overview" },
   { path: "/app/prove", label: "Prove", icon: ShieldCheck, title: "Prove a transaction" },
   { path: "/app/checkout", label: "Checkout", icon: Receipt, title: "Checkout" },
+  { path: "/app/history", label: "ZK history", icon: Layers, title: "ZK history" },
 ];
 
 const CONTRACTS = [
@@ -119,7 +122,7 @@ export function Dashboard({ path }: { path: string }) {
             exit={{ opacity: 0, y: -8, filter: "blur(4px)" }}
             transition={{ duration: 0.32, ease: EASE }}
           >
-            {path === "/app/prove" ? <Prove /> : path === "/app/checkout" ? <Checkout /> : <Overview status={status} />}
+            {path === "/app/prove" ? <Prove /> : path === "/app/checkout" ? <Checkout /> : path === "/app/history" ? <History /> : <Overview status={status} />}
           </motion.main>
         </AnimatePresence>
       </div>
@@ -202,8 +205,9 @@ function Palette({ onClose }: { onClose: () => void }) {
     const all = [
       { icon: LayoutDashboard, label: "Overview", go: "/app" },
       { icon: ShieldCheck, label: "Prove a transaction", go: "/app/prove" },
-      { icon: Globe, label: "Prove the demo mainnet payment", hint: "342.82 USDC", go: `/app/prove?network=mainnet&tx=${demo.mainnet.transaction}&run=1` },
+      { icon: Globe, label: "Prove the demo mainnet payment", hint: `${Number(demo.mainnet.payment.amount)} ${demo.mainnet.payment.asset}`, go: `/app/prove?network=mainnet&tx=${demo.mainnet.transaction}&run=1` },
       { icon: FilePlus2, label: "Open an invoice", go: "/app/checkout" },
+      { icon: Layers, label: "ZK history: ledgers certified by proofs", go: "/app/history" },
       ...(invoices?.invoices ?? []).map((i) => ({ icon: FileText, label: `Invoice ${i.id}: ${i.title}`, hint: i.paid ? "Paid" : "Open", go: `/app/checkout?invoice=${i.id}` })),
       { icon: ArrowLeft, label: "Back to the site", go: "/" },
     ];

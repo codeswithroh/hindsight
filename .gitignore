@@ -10,3 +10,8 @@ test_snapshots/
 proptest-regressions/
 .gstack/
 .vercel/
+media/
+zk/bin/
+zk/keys/circuit.r1cs
+zk/keys/proving.key
+zk/setup.log

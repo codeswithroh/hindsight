@@ -1,0 +1,55 @@
+{
+  "network": "testnet",
+  "batch": 8,
+  "anchor": {
+    "ledger": 6385022,
+    "hash": "4c0a0b3ce63224afab3446c50f2fbe02745ed37b3b4a3bbd4a03327a6613a1ce",
+    "transactions": [
+      "37ef431481f2adf07882b5dbc3df9c7d2bd8a2a1f27dfdb1d4ea5a7bff83adac"
+    ]
+  },
+  "batches": [
+    {
+      "end": 6385022,
+      "first": 6385015,
+      "before": 6385014,
+      "root": "237bb6a12fcc2f3448922d8e570fd3d142f5113ca6039a98d894f0163652f069",
+      "prove_seconds": 10.5,
+      "certify_batch": "5a24741262f2c07a90fd4ab3b8b3ac8bbb35cf9cea902a57b9ebd8fd4152eb96",
+      "opened": 6385019,
+      "certify_in_batch": "90af544b11f493bc6e26fefbfad0a3a7423225cbe9a4807ae1180ff2af1959a5"
+    },
+    {
+      "end": 6385014,
+      "first": 6385007,
+      "before": 6385006,
+      "root": "0b499586bd385d27faaa1271be3b6a36b1f3d8cfbc7d7234f250f57db2ea9d31",
+      "prove_seconds": 9.9,
+      "certify_batch": "4c6b339f055e092803a12ca63eb0104c7bb5ad164625cff0b1de764f43ae2521",
+      "opened": 6385011,
+      "certify_in_batch": "4843f03c099d202cd84a72d0801b75e7324f4f7d25dbd09bc6c5db7a2921be3c"
+    },
+    {
+      "end": 6385006,
+      "first": 6384999,
+      "before": 6384998,
+      "root": "074211d7cdd7ca9d2fe4e34683bd0754916542c04117cf822fe0d8de363d58ca",
+      "prove_seconds": 10.2,
+      "certify_batch": "23a7693613518c65ad1c5df29b85a8605728645f7af40ee36fe3cbf3ddc60a4c",
+      "opened": 6385003,
+      "certify_in_batch": "b0e5495a1ee263a3c1f974d2a514af400a4ea081676cc3ca037dbbac42c2d924"
+    },
+    {
+      "end": 6384998,
+      "first": 6384991,
+      "before": 6384990,
+      "root": "136fade9cc9ddeda6b3919149fc75376c13c1c778727a4ce8210eea7c23b6a95",
+      "prove_seconds": 11,
+      "certify_batch": "ee0b3308f2fad3b3a458ebc5ca886b62d684bf5fd5dda20f161b32eb743ab10b",
+      "opened": 6384995,
+      "certify_in_batch": "8f63c95074b7a26a9475c7cece53db4902ffa5e427fa039b12ab01e86d83817d"
+    }
+  ],
+  "oldest_certified": 6384990,
+  "at": "2026-12-22T14:25:58.883Z"
+}

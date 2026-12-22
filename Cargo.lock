@@ -935,6 +935,7 @@ name = "hindsight"
 version = "0.1.0"
 dependencies = [
  "flate2",
+ "serde_json",
  "sha2",
  "soroban-sdk",
  "stellar-xdr",

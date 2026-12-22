@@ -15,7 +15,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "verify": "tsx tools/verify.ts",
-    "vercel-build": "node scripts/build-vercel.mjs"
+    "vercel-build": "node scripts/build-vercel.mjs",
+    "zk": "tsx tools/zk.ts"
   },
   "devDependencies": {
     "@types/node": "22.20.8",

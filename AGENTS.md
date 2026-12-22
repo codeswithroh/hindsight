@@ -17,6 +17,7 @@ npm run verify      # rechecks every record in deployments/ on testnet and mainn
 cargo test          # both contracts, against real mainnet and testnet archive data
 npm run typecheck
 npm run prove -- <tx hash> [--mainnet] [--submit]   # prove any transaction from the command line
+npm run zk -- walk testnet 4   # optional: prove 4 batches of headers and submit them (needs zk/bin and zk/keys, see README)
 npm run demo        # optional: a fresh invoice paid, certified and settled on testnet, about 4 minutes
 ```
 
@@ -31,4 +32,7 @@ npm run demo        # optional: a fresh invoice paid, certified and settled on t
 - Authorize with `require_auth_for_args` and no arguments in calls that take large inputs (`stage`, staged `certify`). `require_auth` copies every argument into the auth entry and doubles the transaction.
 - Nothing random may decide which storage a call touches: simulation and execution would disagree.
 - Only `src/core/chain.ts` may use the network.
+- The batch size is defined three times: `Batch`/`Depth` in `zk/circuit.go`, `BATCH`/`DEPTH` in `contracts/hindsight/src/zk.rs`, `BATCH` in `src/core/proof.ts`. Change all or none, then run a new setup.
+- Never edit `contracts/hindsight/src/zk_consts.rs` by hand: `zk/bin/hindsight-zk rust keys contracts/hindsight/src/zk_consts.rs` writes it from `zk/keys/vk.json` and gnark-crypto's Poseidon2 constants. A new verifying key needs a new registry.
+- The leaf and node hash of the batch tree (`compress` in `zk/circuit.go`, `Compress` in `zk/native.go`, `Poseidon2::compress` in `zk.rs`) must stay identical; `poseidon2_matches_gnark` checks the permutation.
 - After a redeploy with `scripts/deploy.sh`, run `npm run demo` to refresh `deployments/demo.json`.

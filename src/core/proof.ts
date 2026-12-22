@@ -210,3 +210,24 @@ export function invocationPreimage(meta: Uint8Array): Uint8Array {
   new DataView(count.buffer).setUint32(0, events.length);
   return Buffer.concat([ret, count, ...events]);
 }
+
+/** Headers in one zero-knowledge batch (`BATCH` in contracts/hindsight/src/zk.rs). */
+export const BATCH = 8;
+/** The only header size the circuit takes: current headers, with the v1 extension. */
+export const BATCH_HEADER_LEN = 436;
+
+/**
+ * The 16 headers ending at ledger `end`, oldest first, from the headers of one
+ * or two checkpoints. Throws if one is missing, has another size, or does not
+ * name the one before it.
+ */
+export function batchHeaders(headers: Map<number, Uint8Array>, end: number): Uint8Array[] {
+  const out: Uint8Array[] = [];
+  for (let seq = end - BATCH + 1; seq <= end; seq++) {
+    const h = headers.get(seq);
+    if (!h) throw new Error(`ledger ${seq} is not in the headers given`);
+    if (h.length !== BATCH_HEADER_LEN) throw new Error(`ledger ${seq}'s header is ${h.length} bytes, not ${BATCH_HEADER_LEN}`);
+    out.push(h);
+  }
+  return out;
+}

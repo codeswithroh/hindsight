@@ -12,8 +12,10 @@ import "./landing.css";
 const SOURCE = "https://github.com/codeswithroh/hindsight";
 const ORGS = mainnetTrust.orgs.map((o) => o.name);
 const SIGNED = [...new Set(demo.mainnet.votes.map((v) => v.org))];
+const AMOUNT = Number(demo.mainnet.payment.amount).toLocaleString("en-US", { maximumFractionDigits: 2 });
+const PAID = `${AMOUNT} ${demo.mainnet.payment.asset}`;
 const RERUN = `/app/prove?network=mainnet&tx=${demo.mainnet.transaction}&run=1`;
-const HEADER_HASH = "03ef2bcbe9acdb44ebf9f2a1503bb4d27e1ede1e3274ad3e8b48a4e453bfc4d4";
+const HEADER_HASH = demo.mainnet.headerHash;
 const EASE = [0.22, 1, 0.36, 1] as const;
 // Stand-in hashes for the other rows of the results diagram.
 const FILLER = ["9a41c07be2d35f8811ac", "3e0fd96a21b7c4e0d5f2", "c58b1e7740a9d2f31b6e", "71d2a8f0c3e94b56a0d7", "", "e6b4093fd1a87c25e94b", "28fa7d6c1b03e9f4a5c1"];
@@ -542,7 +544,7 @@ function Cloud() {
     stage.current?.style.setProperty("--p", reduced() ? "0.62" : String(scrollYProgress.get()));
   }, []);
   const cards = [
-    { k: "Mainnet payment", v: "342.82 USDC", s: short(demo.mainnet.transaction, 6), href: expert("mainnet", "tx", demo.mainnet.transaction) },
+    { k: "Mainnet payment", v: PAID, s: short(demo.mainnet.transaction, 6), href: expert("mainnet", "tx", demo.mainnet.transaction) },
     { k: "Signatures checked", v: String(demo.mainnet.votes.length), s: `${SIGNED.length} of 10 organizations` },
     ...demo.mainnet.certifyTransactions.map((tx, i, all) => ({ k: i < all.length - 1 ? `Stage, part ${i + 1}` : "Certify ledger", v: i < all.length - 1 ? "set hashed" : `#${demo.mainnet.ledger.toLocaleString("en-US")}`, s: short(tx, 6), href: expert("testnet", "tx", tx) })),
     { k: "Transaction set", v: `${(demo.mainnet.txSetBytes / 1000).toFixed(1)} kB`, s: "hashed on-chain" },
@@ -708,7 +710,7 @@ function Facts() {
       <header><span>prove_tx</span><b className={k >= 3 ? "ok" : ""}>{k >= 3 ? "Succeeded" : "Decoding…"}</b></header>
       <dl>
         <dt>Network</dt><dd>mainnet, ledger {demo.mainnet.ledger.toLocaleString("en-US")}</dd>
-        <dt>Paid</dt><dd className={k >= 1 ? "in" : ""}>342.82 USDC to GB2SMF…W6DPVS</dd>
+        <dt>Paid</dt><dd className={k >= 1 ? "in" : ""}>{PAID} to {short(demo.mainnet.payment.to, 6)}</dd>
         <dt>Paid</dt><dd className={k >= 2 ? "in" : ""}>3.43 USDC to GCAQSQ…IGJDSC</dd>
         <dt>Fee</dt><dd className={k >= 3 ? "in" : ""}>0.00003 XLM, 2 operations</dd>
       </dl>
@@ -800,7 +802,7 @@ function StoryVisual({ step }: { step: number }) {
     <div key="1" className="sv sv-set">
       <p className="sv-label">sha256(transaction set)</p>
       <div className="sv-blocks">{Array.from({ length: 24 }, (_, i) => <motion.i key={i} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.03 }} className={i < 14 ? "a" : "b"} />)}</div>
-      <p className="sv-meta">{demo.mainnet.txSetBytes.toLocaleString("en-US")} bytes, 2 parts</p>
+      <p className="sv-meta">{demo.mainnet.txSetBytes.toLocaleString("en-US")} bytes, {demo.mainnet.certifyTransactions.length - 1} parts</p>
     </div>,
     <div key="2" className="sv sv-chain">
       {["ledger N-1", "ledger N", "ledger N+1"].map((l, i) => (
@@ -820,8 +822,8 @@ function StoryVisual({ step }: { step: number }) {
     </div>,
     <div key="4" className="sv sv-tx">
       <p className="ok">Succeeded on mainnet</p>
-      <p className="big">342.82 <small>USDC</small></p>
-      <p>to GB2SMF…W6DPVS, in ledger {demo.mainnet.ledger.toLocaleString("en-US")}</p>
+      <p className="big">{AMOUNT} <small>{demo.mainnet.payment.asset}</small></p>
+      <p>to {short(demo.mainnet.payment.to, 6)}, in ledger {demo.mainnet.ledger.toLocaleString("en-US")}</p>
       <a href={expert("testnet", "tx", demo.mainnet.prove)}>Proven on testnet: {short(demo.mainnet.prove, 6)}</a>
     </div>,
   ];

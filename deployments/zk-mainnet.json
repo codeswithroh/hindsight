@@ -1,0 +1,61 @@
+{
+  "network": "mainnet",
+  "batch": 8,
+  "anchor": {
+    "ledger": 66131518,
+    "hash": "e0ea83e24f568e904b0aa2c1c656d72a2153eebae7e678a36eb2787886f0a008",
+    "transactions": [
+      "838703a6450e6341c4b6c1a7948f4e3de726271c7431bf43d4d0c5e0767d4dcb"
+    ]
+  },
+  "batches": [
+    {
+      "end": 66131518,
+      "first": 66131511,
+      "before": 66131510,
+      "root": "04f11892b8c5e1dffb77660c5cbbfb2986424eebc87d69792d6afac5ec613cd9",
+      "prove_seconds": 10,
+      "certify_batch": "52a427b70f50329ac1c5a06046deb3c92cadbbafe35821e00cbbf1738535e238",
+      "opened": 66131515,
+      "certify_in_batch": "97486eac357d86c4e8f92308a2a0b5a9c547301772c60952b037745a26d178fa"
+    },
+    {
+      "end": 66131510,
+      "first": 66131503,
+      "before": 66131502,
+      "root": "0d88cd628b69b1d174facc62b10ae842b6245ffae249ebba10908e670ca40f29",
+      "prove_seconds": 11,
+      "certify_batch": "70f115a76b03a6943d5463b6b0c0e79bbe2eeb74b427086bace49c82985e211b",
+      "opened": 66131507,
+      "certify_in_batch": "e8ca0807b0c20a96eae7ee3cba2b07ae5e69b75ef795895a2cb19004cfe29a93"
+    },
+    {
+      "end": 66131502,
+      "first": 66131495,
+      "before": 66131494,
+      "root": "09eab7c49d45746790343b688df6570af557ea0c5d23472af32ef31ac9565a51",
+      "prove_seconds": 10.3,
+      "certify_batch": "0ef9fed56a1c0c45685eddc1ea95750b32cda39715f0be1de03a41ac4a51d3f7",
+      "opened": 66131499,
+      "certify_in_batch": "4fe0b33f96454d0ea83483ff744c9b58661d999c1e2da17231af75577ca859b1"
+    },
+    {
+      "end": 66131494,
+      "first": 66131487,
+      "before": 66131486,
+      "root": "0b01ab983b78cedab26186f54b0bd1fd3d3543b47e59306a79d088fbd0b3225f",
+      "prove_seconds": 10.3,
+      "certify_batch": "4f1a9dfcdc9e90ccd55a8397d958b480641044bc55abedb9f8cc3897520b3a75",
+      "opened": 66131491,
+      "certify_in_batch": "8bfa4876d327140f5b20f63574521587c935b51ac515c2ff66aeb129926b7348"
+    }
+  ],
+  "oldest_certified": 66131486,
+  "at": "2026-12-22T14:28:48.374Z",
+  "proven_tx": {
+    "mainnet_tx": "d70a9555ce3dd93227566e1ffa40f1a48611f7889430dcbbb41c864228781213",
+    "ledger": 66131491,
+    "what": "923.7002197 XLM payment",
+    "prove_tx": "9c66f486ac6a250438c5738ea06194f4e811ba53fe7e7e3b78f2c15f65d825f2"
+  }
+}
