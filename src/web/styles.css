@@ -330,6 +330,8 @@ section { scroll-margin-top: 20px; }
 }
 @media (max-width: 520px) {
   main, .masthead, .view, .appbar { padding-left: 18px; padding-right: 18px; }
+  .masthead { flex-wrap: nowrap; }
+  .masthead nav a:not(.primary) { display: none; }
   .invoices th:nth-child(4), .invoices td:nth-child(4) { display: none; }
   .appbar nav a { padding: 6px 10px; }
   .certificate { padding: 22px 18px; }
