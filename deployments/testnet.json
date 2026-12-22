@@ -1,0 +1,15 @@
+{
+  "home": "testnet",
+  "passphrase": "Test SDF Network ; September 2015",
+  "rpc": "https://soroban-testnet.stellar.org",
+  "registries": {
+    "testnet": "CDM4FSLCBJJ74AFLREQOD3DUAOS7AD4ZVOAMUIRWL64VE4KFYXO3VAB4",
+    "mainnet": "CCXVRQHN3JT2FHYXD6GY2DMI7AR2XETM7BIBFDW744F2VV63FKXPKXNC"
+  },
+  "checkout": "CDOZTAEAIHBVL3AH6JK2B6YYZRPEANVHTPEF7QQSK2BBEJOMYRCSVVBR",
+  "deployer": "GADF3A3GBWL2FQWT3D6NAOV7ZPW3H5YYASBIO66UPZK2MBFK7K5MG6ZA",
+  "wasm": {
+    "hindsight": "17f35e23cb429fe0277da5967331d22c0bd4a9e770006387c5c4e1ff3b0f47a4",
+    "checkout": "299a6e7966d265c6126d1b6f7773983bd24b96b5ff79ea4dd29dea64a07887c1"
+  }
+}

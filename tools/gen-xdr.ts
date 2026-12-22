@@ -1,0 +1,206 @@
+// Generates contracts/hindsight/src/skip.rs: one function per XDR type that
+// steps over a value of that type, following RFC 4506 and the stellar-xdr
+// definitions in tools/xdr. The contract uses these to find fields inside
+// ledger headers, result sets, transactions and contract events.
+//
+//   npx tsx tools/gen-xdr.ts          write the file
+//   npx tsx tools/gen-xdr.ts --check  fail if the file is out of date
+
+import { readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { parseXdr, type Def, type TypeRef, type UnionDef, type Schema } from "./schema.ts";
+
+const ROOTS = [
+  "LedgerHeader",
+  "StellarValue",
+  "TransactionResult",
+  "TransactionEnvelope",
+  "Transaction",
+  "FeeBumpTransaction",
+  "SCVal",
+  "ContractEvent",
+  "SCPStatement",
+];
+
+const dir = new URL("./xdr/", import.meta.url).pathname;
+const commit = readFileSync(join(dir, "COMMIT"), "utf8").trim();
+const schema = parseXdr(readdirSync(dir).filter((f) => f.endsWith(".x")).sort().map((f) => readFileSync(join(dir, f), "utf8")));
+
+const reachable = new Set<string>();
+function visitType(t: TypeRef) {
+  switch (t.k) {
+    case "ref": visitName(t.name); break;
+    case "array": case "vararray": case "optional": visitType(t.of); break;
+    case "inlineStruct": t.fields.forEach((f) => visitType(f.type)); break;
+    case "inlineUnion": visitUnion(t.u); break;
+  }
+}
+function visitUnion(u: UnionDef) {
+  visitType(u.discType);
+  u.arms.forEach((a) => a.field && visitType(a.field.type));
+}
+function visitName(n: string) {
+  if (reachable.has(n)) return;
+  const d = schema.defs.get(n);
+  if (!d) throw new Error(`unknown type ${n}`);
+  reachable.add(n);
+  if (d.kind === "struct") d.fields.forEach((f) => visitType(f.type));
+  else if (d.kind === "union") visitUnion(d.u);
+  else if (d.kind === "typedef") visitType(d.type);
+}
+ROOTS.forEach(visitName);
+const rustReachable = new Set(reachable);
+["LedgerHeaderHistoryEntry", "SCPHistoryEntry", "TransactionHistoryEntry", "TransactionHistoryResultEntry", "TransactionMeta"].forEach(visitName);
+const reachableTs = new Set(reachable);
+reachable.clear();
+rustReachable.forEach((n) => reachable.add(n));
+
+const fname = (n: string) => `x_${n}`;
+const bound = (n: number) => (n === 0xffffffff ? "u32::MAX" : String(n));
+
+function resolve(t: TypeRef): TypeRef {
+  // Follow typedefs to primitive shapes, so `Hash` becomes `opaque[32]` inline.
+  while (t.k === "ref") {
+    const d = schema.defs.get(t.name)!;
+    if (d.kind !== "typedef") break;
+    t = d.type;
+  }
+  return t;
+}
+
+function caseValue(c: string | number, s: Schema): number {
+  if (typeof c === "number") return c;
+  const v = s.enumValues.get(c) ?? s.consts.get(c);
+  if (v === undefined) throw new Error(`unknown case ${c}`);
+  return v;
+}
+
+function emitType(t: TypeRef, ind: string): string {
+  const r = resolve(t);
+  switch (r.k) {
+    case "int": case "uint": return `${ind}r.skip(4)?;\n`;
+    case "hyper": case "uhyper": return `${ind}r.skip(8)?;\n`;
+    case "bool": return `${ind}r.bool()?;\n`;
+    case "void": return "";
+    case "opaque": return `${ind}r.fixed(${r.fixed})?;\n`;
+    case "varopaque": case "string": return `${ind}r.var(${bound(r.max)})?;\n`;
+    case "array": return `${ind}for _ in 0..${r.fixed} {\n${emitType(r.of, ind + "    ")}${ind}}\n`;
+    case "vararray": return `${ind}for _ in 0..r.count(${bound(r.max)})? {\n${emitType(r.of, ind + "    ")}${ind}}\n`;
+    case "optional": return `${ind}if r.bool()? {\n${emitType(r.of, ind + "    ")}${ind}}\n`;
+    case "inlineStruct": return r.fields.map((f) => emitType(f.type, ind)).join("");
+    case "inlineUnion": return emitUnion(r.u, ind);
+    case "ref": {
+      const d = schema.defs.get(r.name)!;
+      if (d.kind === "enum") return `${ind}r.enumeration(&[${d.members.map((m) => m.value).join(", ")}])?;\n`;
+      return `${ind}${fname(r.name)}(r)?;\n`;
+    }
+  }
+}
+
+function emitUnion(u: UnionDef, ind: string): string {
+  let out = `${ind}match r.u32()? as i32 {\n`;
+  let hasDefault = false;
+  for (const a of u.arms) {
+    const body = a.field ? emitType(a.field.type, ind + "        ") : "";
+    const pats = a.cases.map((c) => String(caseValue(c, schema)));
+    if (a.isDefault) { hasDefault = true; pats.push("_"); }
+    out += `${ind}    ${pats.join(" | ")} => {\n${body}${ind}    }\n`;
+  }
+  if (!hasDefault) out += `${ind}    _ => return Err(E::Discriminant),\n`;
+  return out + `${ind}}\n`;
+}
+
+let body = "";
+for (const n of schema.order.filter((n) => reachable.has(n))) {
+  const d = schema.defs.get(n) as Def;
+  let inner: string;
+  if (d.kind === "struct") inner = d.fields.map((f) => emitType(f.type, "    ")).join("");
+  else if (d.kind === "union") inner = emitUnion(d.u, "    ");
+  else if (d.kind === "typedef") inner = emitType(d.type, "    ");
+  else inner = `    r.enumeration(&[${d.members.map((m) => m.value).join(", ")}])?;\n`;
+  body += `pub fn ${fname(n)}(r: &mut R) -> Result<(), E> {\n${inner}    Ok(())\n}\n\n`;
+}
+
+const out = `// @generated by tools/gen-xdr.ts from stellar-xdr ${commit}. Do not edit.
+//
+// Each function steps over one value of the named XDR type and fails on
+// anything RFC 4506 or the definition does not allow.
+
+#![allow(non_snake_case, dead_code, clippy::all)]
+
+use crate::xdr::{E, R};
+
+${body.trimEnd()}
+`;
+
+
+// ---- TypeScript: the same functions for the proof builder -------------
+
+let depth = 0;
+function tsType(t: TypeRef, ind: string): string {
+  const r = resolve(t);
+  switch (r.k) {
+    case "int": case "uint": return `${ind}r.skip(4);\n`;
+    case "hyper": case "uhyper": return `${ind}r.skip(8);\n`;
+    case "bool": return `${ind}r.bool();\n`;
+    case "void": return "";
+    case "opaque": return `${ind}r.fixed(${r.fixed});\n`;
+    case "varopaque": case "string": return `${ind}r.var(${r.max});\n`;
+    case "array": { const v = `i${depth++}`; const b = tsType(r.of, ind + "  "); depth--; return `${ind}for (let ${v} = 0; ${v} < ${r.fixed}; ${v}++) {\n${b}${ind}}\n`; }
+    case "vararray": { const v = `i${depth++}`; const b = tsType(r.of, ind + "  "); depth--; return `${ind}for (let ${v} = 0, n${v} = r.count(${r.max}); ${v} < n${v}; ${v}++) {\n${b}${ind}}\n`; }
+    case "optional": return `${ind}if (r.bool()) {\n${tsType(r.of, ind + "  ")}${ind}}\n`;
+    case "inlineStruct": return r.fields.map((f) => tsType(f.type, ind)).join("");
+    case "inlineUnion": return tsUnion(r.u, ind);
+    case "ref": {
+      const d = schema.defs.get(r.name)!;
+      if (d.kind === "enum") return `${ind}r.enumeration([${d.members.map((m) => m.value).join(", ")}]);\n`;
+      return `${ind}${fname(r.name)}(r);\n`;
+    }
+  }
+}
+function tsUnion(u: UnionDef, ind: string): string {
+  let out = `${ind}switch (r.i32()) {\n`;
+  let hasDefault = false;
+  for (const a of u.arms) {
+    const labels = a.cases.map((c) => `${ind}  case ${caseValue(c, schema)}:\n`).join("");
+    const def = a.isDefault ? `${ind}  default:\n` : "";
+    if (a.isDefault) hasDefault = true;
+    out += `${labels}${def}${ind}  {\n${a.field ? tsType(a.field.type, ind + "    ") : ""}${ind}    break;\n${ind}  }\n`;
+  }
+  if (!hasDefault) out += `${ind}  default:\n${ind}    throw new XdrError("discriminant");\n`;
+  return out + `${ind}}\n`;
+}
+let tsBody = "";
+for (const n of schema.order.filter((n) => reachableTs.has(n))) {
+  const d = schema.defs.get(n) as Def;
+  let inner: string;
+  if (d.kind === "struct") inner = d.fields.map((f) => tsType(f.type, "  ")).join("");
+  else if (d.kind === "union") inner = tsUnion(d.u, "  ");
+  else if (d.kind === "typedef") inner = tsType(d.type, "  ");
+  else inner = `  r.enumeration([${d.members.map((m) => m.value).join(", ")}]);\n`;
+  tsBody += `export function ${fname(n)}(r: R): void {\n${inner}}\n\n`;
+}
+const tsOut = `// @generated by tools/gen-xdr.ts from stellar-xdr ${commit}. Do not edit.
+//
+// The same step-over functions as contracts/hindsight/src/skip.rs, for the
+// proof builder.
+
+/* eslint-disable */
+import { type R, XdrError } from "./xdr.ts";
+
+${tsBody.trimEnd()}
+`;
+
+const target = new URL("../contracts/hindsight/src/skip.rs", import.meta.url).pathname;
+const tsTarget = new URL("../src/core/skip.ts", import.meta.url).pathname;
+if (process.argv.includes("--check")) {
+  if (readFileSync(target, "utf8") !== out || readFileSync(tsTarget, "utf8") !== tsOut) {
+    console.error("generated XDR code is out of date: run npm run gen");
+    process.exit(1);
+  }
+  console.log("generated XDR code is up to date");
+} else {
+  writeFileSync(target, out);
+  writeFileSync(tsTarget, tsOut);
+  console.log(`wrote skip.rs (${reachable.size} types) and skip.ts (${reachableTs.size} types)`);
+}

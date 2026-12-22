@@ -1,0 +1,11 @@
+target/
+node_modules/
+dist/
+.stellar/
+.cache/
+.env
+.env.*
+test_snapshots/
+.DS_Store
+proptest-regressions/
+.gstack/

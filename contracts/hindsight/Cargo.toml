@@ -1,0 +1,28 @@
+[package]
+name = "hindsight"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+doctest = false
+
+[dependencies]
+soroban-sdk = { workspace = true, features = ["alloc"] }
+sha2 = { version = "0.10", default-features = false, features = ["compress"] }
+stellar-xdr = { version = "30.0.0", default-features = false, features = ["std", "base64"], optional = true }
+flate2 = { version = "1", optional = true }
+toml = { version = "0.8", optional = true }
+
+[features]
+# Real-network fixtures and helpers for other crates' tests.
+testkit = ["dep:stellar-xdr", "dep:flate2", "dep:toml", "soroban-sdk/testutils"]
+
+[dev-dependencies]
+soroban-sdk = { workspace = true, features = ["testutils", "alloc"] }
+stellar-xdr = { version = "30.0.0", default-features = false, features = ["std", "base64"] }
+flate2 = "1"
+sha2 = "0.10"
+toml = "0.8"

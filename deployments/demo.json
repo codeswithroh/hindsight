@@ -1,0 +1,89 @@
+{
+  "ranAt": "2026-12-21T23:39:29.469Z",
+  "contracts": {
+    "registries": {
+      "testnet": "CDM4FSLCBJJ74AFLREQOD3DUAOS7AD4ZVOAMUIRWL64VE4KFYXO3VAB4",
+      "mainnet": "CCXVRQHN3JT2FHYXD6GY2DMI7AR2XETM7BIBFDW744F2VV63FKXPKXNC"
+    },
+    "checkout": "CDOZTAEAIHBVL3AH6JK2B6YYZRPEANVHTPEF7QQSK2BBEJOMYRCSVVBR"
+  },
+  "checkout": {
+    "invoice": 1,
+    "memo": "391615057",
+    "amountXlm": "12.5",
+    "merchant": "GC3V3POLJUP2NS33Q7IOHVJ4255WHLAYI2NJ76SHZ3ZZXTYOMSEZKV7O",
+    "open": "5eb85f24360c91cd49616a4dc6b996ce368cfafa1c5c7a93243a96a639cd6ae0",
+    "payment": "c736b1eb22ed3d162ffeb5d1783924937d896685fe92078c3bbf64bfb2e74cc5",
+    "certified": 6374506,
+    "settle": "ebbf25b4a07016606e42d7ead27fe026ccf87478638d1e1d6e88c6e1a61e144c"
+  },
+  "mainnet": {
+    "transaction": "fff4114f7a5b47ac4b1fa327803ab0965cb74e52def11eaa6880de957790c4a1",
+    "ledger": 66120659,
+    "votes": [
+      {
+        "node": "GAAV2GCVFLNN522ORUYFV33E76VPC22E72S75AQ6MBR5V45Z5DWVPWEU",
+        "org": "Blockdaemon"
+      },
+      {
+        "node": "GAVXB7SBJRYHSG6KSQHY74N7JAFRL4PFVZCNWW2ARI6ZEKNBJSMSKW7C",
+        "org": "Blockdaemon"
+      },
+      {
+        "node": "GABMKJM6I25XI4K7U6XWMULOUQIQ27BCTMLS6BYYSOWKTBUXVRJSXHYQ",
+        "org": "Stellar Development Foundation"
+      },
+      {
+        "node": "GCGB2S2KGYARPVIA37HYZXVRM2YZUEXA6S33ZU5BUDC6THSB62LZSTYH",
+        "org": "Stellar Development Foundation"
+      },
+      {
+        "node": "GACM6GIRMLXBBZIYJXBDTAEYZ2GJP3JJP5G5K4WDPBS6QFHPJNK6S2FB",
+        "org": "Obsrvr"
+      },
+      {
+        "node": "GA2PU4UGMLSFUXGZATHPTDXXX7FOHBAQC57RSJCQUN72WFKTD6CEPQSF",
+        "org": "Obsrvr"
+      },
+      {
+        "node": "GARYGQ5F2IJEBCZJCBNPWNWVDOFK7IBOHLJKKSG2TMHDQKEEC6P4PE4V",
+        "org": "Franklin Templeton"
+      },
+      {
+        "node": "GA7DV63PBUUWNUFAF4GAZVXU2OZMYRATDLKTC7VTCG7AU4XUPN5VRX4A",
+        "org": "Franklin Templeton"
+      },
+      {
+        "node": "GAVEOQE4O53I7OLY43HIUVKLLMALHSCNPVBKXB46FBDVRTDXRBIPHTFP",
+        "org": "MoneyGram"
+      },
+      {
+        "node": "GAW3OEQRVXR3XFVLTUPZMLDQHKUSXECDCJYCR3MEAATC2QJ2ELLPXORD",
+        "org": "MoneyGram"
+      },
+      {
+        "node": "GA3NWOLWTIFBYUNDXNE3E7TZSYNQQCKLHZQZFV7KSK7XPDU2ESVGISKT",
+        "org": "Range"
+      },
+      {
+        "node": "GA5MQHKWKZF24MWTDXVJE6UYI5QVBYFIVUP24RWYAXQIT5AIMZ6TMUXC",
+        "org": "Range"
+      },
+      {
+        "node": "GA5STBMV6QDXFDGD62MEHLLHZTPDI77U3PFOD2SELU5RJDHQWBR5NNK7",
+        "org": "LOBSTR"
+      },
+      {
+        "node": "GCB2VSADESRV2DDTIVTFLBDI562K6KE3KMKILBHUHUWFXCUBHGQDI7VL",
+        "org": "LOBSTR"
+      }
+    ],
+    "txSetBytes": 170464,
+    "certifyTransactions": [
+      "6887175ae89397c52b5b2cc8fbe344f106956a585513ffe892a810294b06a194",
+      "acdfc90d7db6afc59684de11aa36b51733e0530ad5407455367cb86da6533aa0",
+      "85c4f5795a0a11cb6f3921644fa604f5d805fe7037577f5590dfb06eb4f880b0"
+    ],
+    "prove": "821e1f9253e8f957227154577ef670d1edc792d73d94bfe9639ac77c68ac8f5e"
+  }
+}

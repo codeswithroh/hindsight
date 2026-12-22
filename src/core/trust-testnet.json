@@ -1,0 +1,16 @@
+{
+  "network": "testnet",
+  "threshold": 1,
+  "orgs": [
+    {
+      "name": "Stellar Development Foundation",
+      "threshold": 2,
+      "validators": [
+        "GCUCJTIYXSOXKBSNFGNFWW5MUQ54HKRPGJUTQFJ5RQXZXNOLNXYDHRAP",
+        "GC2V2EFSXN6SQTWVYA5EPJPBWWIMSD2XQNKUOHGEKB535AQE2I6IXV2Z",
+        "GDKXE2OZMJIPOSLNA6N6F2BVCI3O777I2OOC4BV7VOYUEHYX7RTRYA7Y"
+      ]
+    }
+  ],
+  "source": "Externalize trust/testnet.toml (Apache-2.0), derived from the validators' own quorum sets in the history archive"
+}
