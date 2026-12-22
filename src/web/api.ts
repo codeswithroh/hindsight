@@ -45,13 +45,34 @@ export function useRun<T>(): RunState<T> & { start: (path: string, body: unknown
     current.current = ctl;
     setState({ steps: [], running: true });
     const finish = (patch: Partial<RunState<T>>) => setState((s) => ({ ...s, ...patch, running: false }));
+    // A dropped connection is retried a few times: the server's work is safe to repeat.
+    let drops = 0;
 
     const attempt = async (): Promise<void> => {
+      // The server sends a line at least every 8 s. Silence for 30 s means the
+      // connection is dead without having closed: drop it and ask again.
+      const local = new AbortController();
+      const stop = () => local.abort();
+      ctl.signal.addEventListener("abort", stop);
+      let watchdog = setTimeout(stop, 30_000);
+      const alive = () => {
+        clearTimeout(watchdog);
+        watchdog = setTimeout(stop, 30_000);
+      };
+      try {
+        return await stream(local.signal, alive);
+      } finally {
+        clearTimeout(watchdog);
+        ctl.signal.removeEventListener("abort", stop);
+      }
+    };
+
+    const stream = async (signal: AbortSignal, alive: () => void): Promise<void> => {
       const res = await fetch(`/api${path}`, {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify(body),
-        signal: ctl.signal,
+        signal,
       });
       if (!res.ok || !res.body) {
         const json = await res.json().catch(() => ({}));
@@ -62,6 +83,8 @@ export function useRun<T>(): RunState<T> & { start: (path: string, body: unknown
       for (;;) {
         const { value, done } = await reader.read();
         if (done) break;
+        alive();
+        drops = 0;
         buffer += value;
         let nl: number;
         while ((nl = buffer.indexOf("\n")) >= 0) {
@@ -81,12 +104,10 @@ export function useRun<T>(): RunState<T> & { start: (path: string, body: unknown
       }
       throw new Error("the stream closed early");
     };
-    // A dropped connection is retried a few times: the server's work is safe to repeat.
-    let drops = 0;
     const go = (): void => {
       attempt().catch((e: Error) => {
         if (ctl.signal.aborted) return;
-        if (++drops <= 3) setTimeout(go, 5000);
+        if (++drops <= 5) setTimeout(go, 5000);
         else finish({ error: `Lost the connection to the server: ${e.message}` });
       });
     };
