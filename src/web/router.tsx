@@ -1,11 +1,19 @@
 // Two pages in one bundle: the landing page at / and the app under /app.
 
 import { useEffect, useState, type AnchorHTMLAttributes } from "react";
+import { flushSync } from "react-dom";
 
+/** Changes page in place; where the browser can, the old page dissolves into the new. */
 export function navigate(to: string) {
-  history.pushState(null, "", to);
-  dispatchEvent(new PopStateEvent("popstate"));
-  scrollTo(0, 0);
+  const swap = () =>
+    flushSync(() => {
+      history.pushState(null, "", to);
+      dispatchEvent(new PopStateEvent("popstate"));
+      scrollTo(0, 0);
+    });
+  const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
+  if (doc.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) doc.startViewTransition(swap);
+  else swap();
 }
 
 export function usePath(): string {
