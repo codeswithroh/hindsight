@@ -79,11 +79,18 @@ export function useRun<T>(): RunState<T> & { start: (path: string, body: unknown
           }
         }
       }
-      finish({ error: "The connection to the server closed early. Try again." });
+      throw new Error("the stream closed early");
     };
-    attempt().catch((e: Error) => {
-      if (!ctl.signal.aborted) finish({ error: `Lost the connection to the server: ${e.message}` });
-    });
+    // A dropped connection is retried a few times: the server's work is safe to repeat.
+    let drops = 0;
+    const go = (): void => {
+      attempt().catch((e: Error) => {
+        if (ctl.signal.aborted) return;
+        if (++drops <= 3) setTimeout(go, 5000);
+        else finish({ error: `Lost the connection to the server: ${e.message}` });
+      });
+    };
+    go();
   }, []);
 
   return { ...state, start };

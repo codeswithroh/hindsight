@@ -39,8 +39,11 @@ function exclusive<T>(work: () => Promise<T>): Promise<T> {
 /** The archive hasn't published yet and this request has waited long enough: the page asks again. */
 class AskAgain extends Error {}
 
-/** How long one request may wait for the archive. A hosted function runs for at most 300 s. */
-const WAIT_BUDGET = 110_000;
+/**
+ * How long one request waits for the archive before the page asks again.
+ * Short requests survive proxies and function limits; the page keeps the steps.
+ */
+const WAIT_BUDGET = 40_000;
 
 /**
  * Long work answers with a stream of JSON lines, one per step, then a result,
@@ -50,11 +53,15 @@ const WAIT_BUDGET = 110_000;
 async function run(res: ServerResponse, work: (step: (s: Step) => void) => Promise<unknown>) {
   res.writeHead(200, { "content-type": "application/x-ndjson", "cache-control": "no-store", "x-accel-buffering": "no" });
   const write = (event: string, data: unknown) => res.write(JSON.stringify({ event, data: toJson(data) }) + "\n");
+  // A line every few seconds keeps idle connections from being cut.
+  const beat = setInterval(() => write("tick", {}), 8_000);
   try {
     write("result", await work((s) => write("step", s)));
   } catch (e) {
     if (e instanceof AskAgain) write("again", { after: 15 });
     else write("error", { message: friendly(e as Error) });
+  } finally {
+    clearInterval(beat);
   }
   res.end();
 }
@@ -82,9 +89,9 @@ async function waitForArchive(net: NetworkName, ledger: number, step: (s: Step) 
       return await ensureArchived(net, ledger);
     } catch (e) {
       if (!/archive is at/.test(String(e))) throw e;
-      if (i % 2 === 0) step({ at: new Date().toISOString(), text: `Waiting for the ${net} history archive: ${(e as Error).message}`, phase: "wait", data: await archiveEta(net, ledger) });
-      if (Date.now() + 20_000 > until) throw new AskAgain();
-      await new Promise((r) => setTimeout(r, 20_000));
+      if (i % 3 === 0) step({ at: new Date().toISOString(), text: `Waiting for the ${net} history archive: ${(e as Error).message}`, phase: "wait", data: await archiveEta(net, ledger) });
+      if (Date.now() + 10_000 > until) throw new AskAgain();
+      await new Promise((r) => setTimeout(r, 10_000));
     }
   }
 }
