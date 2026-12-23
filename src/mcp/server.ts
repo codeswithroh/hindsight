@@ -60,6 +60,35 @@ async function long(key: string, work: (step: (s: Step) => void) => Promise<unkn
   return answer({ status: "done", result, steps });
 }
 
+/**
+ * A repeated call can reach another server that is doing the same work, and
+ * only one of them gets to finish it. `done` answers from the chain: before
+ * starting, and again if the work fails.
+ */
+async function once<T>(done: () => Promise<T | undefined>, work: () => Promise<T>): Promise<T> {
+  const before = await done();
+  if (before) return before;
+  try {
+    return await work();
+  } catch (e) {
+    const after = await done();
+    if (after) return after;
+    throw e;
+  }
+}
+
+/** The invoice, if this payment is the one that settled it. */
+async function settledBy(invoice: number, payment: string) {
+  const view = await invoiceView(invoice);
+  return view.receipt?.tx === payment ? view : undefined;
+}
+
+/** The promise, if this payment is the one that kept it. */
+async function keptBy(promise: number, payment: string) {
+  const view = await promiseView(promise);
+  return view.state === "kept" && view.tx === payment ? view : undefined;
+}
+
 // ---- Answers ----------------------------------------------------------------
 
 function answer(value: unknown) {
@@ -292,8 +321,13 @@ export function createServer(host: { keepAlive?: typeof keepAlive } = {}): McpSe
       await archived(inv.network, hash);
       return long(`settle ${invoice} ${hash}`, async (step) => {
         const signer = await testWallet("relayer");
-        const sent = await exclusive(() => settleInvoice(invoice, hash, signer, step));
-        return { settledBy: explorer("tx", sent.hash), ...(await invoiceView(invoice)) };
+        return once(
+          () => settledBy(invoice, hash),
+          async () => {
+            const sent = await exclusive(() => settleInvoice(invoice, hash, signer, step));
+            return { settledBy: explorer("tx", sent.hash), ...(await invoiceView(invoice)) };
+          },
+        );
       });
     }),
   );
@@ -312,8 +346,13 @@ export function createServer(host: { keepAlive?: typeof keepAlive } = {}): McpSe
       await archived(inv.network, payment);
       return long(`rescue ${invoice} ${payment}`, async (step) => {
         const [payer, signer] = [await testWallet("customer"), await testWallet("relayer")];
-        const sent = await exclusive(() => rescueInvoice(invoice, payment, payer, signer, step));
-        return { settledBy: explorer("tx", sent.hash), ...(await invoiceView(invoice)) };
+        return once(
+          () => settledBy(invoice, payment),
+          async () => {
+            const sent = await exclusive(() => rescueInvoice(invoice, payment, payer, signer, step));
+            return { settledBy: explorer("tx", sent.hash), ...(await invoiceView(invoice)) };
+          },
+        );
       });
     }),
   );
@@ -437,8 +476,13 @@ export function createServer(host: { keepAlive?: typeof keepAlive } = {}): McpSe
       await archived(network, payment);
       return long(`keep ${promise} ${payment}`, async (step) => {
         const signer = await testWallet("relayer");
-        const sent = await exclusive(() => keepPromise(promise, payment, signer, step));
-        return { keptBy: explorer("tx", sent.hash), ...(await promiseView(promise)) };
+        return once(
+          () => keptBy(promise, payment),
+          async () => {
+            const sent = await exclusive(() => keepPromise(promise, payment, signer, step));
+            return { keptBy: explorer("tx", sent.hash), ...(await promiseView(promise)) };
+          },
+        );
       });
     }),
   );

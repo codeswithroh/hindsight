@@ -170,6 +170,13 @@ export async function updatePrice(id: number, signer: Keypair, onStep: (s: Step)
     return { price: latest };
   }
   await recordWindow(feed, end, signer, onStep);
-  const sent = await publishPrice(id, end, signer);
-  return { price: sent.result, hash: sent.hash };
+  try {
+    const sent = await publishPrice(id, end, signer);
+    return { price: sent.result, hash: sent.hash };
+  } catch (e) {
+    // Somebody else published this window, or a newer one, in the meantime.
+    const now = await getPrice(id);
+    if (now && now.ledger >= end) return { price: now };
+    throw e;
+  }
 }

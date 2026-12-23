@@ -94,13 +94,15 @@ export async function findTx(net: Network, hash: string): Promise<FoundTx> {
   return { hash, ledger: h.ledger, envelope: h.envelope_xdr };
 }
 
-/** The public servers drop a request now and then. Only for reads. */
+const DROPPED = /fetch|network|timeout|ECONNRESET|socket|Account not found|queue full|retry later|too many requests/i;
+
+/** The public servers drop a request now and then, or are too busy for it. Only for reads. */
 export async function retry<T>(call: () => Promise<T>): Promise<T> {
   for (let tries = 1; ; tries++) {
     try {
       return await call();
     } catch (e) {
-      if (tries === 4 || !/fetch|network|timeout|ECONNRESET|socket|Account not found/i.test(String(e))) throw e;
+      if (tries === 4 || !DROPPED.test(e instanceof Error ? e.message : JSON.stringify(e))) throw e;
       await new Promise((r) => setTimeout(r, tries * 800));
     }
   }
