@@ -4,11 +4,13 @@ import {
   ArrowRight,
   ArrowUpRight,
   Blocks,
+  CandlestickChart,
   CircleCheck,
   Command,
   FilePlus2,
   FileText,
   Globe,
+  Handshake,
   Layers,
   LayoutDashboard,
   Network,
@@ -26,19 +28,22 @@ import mainnetTrust from "../core/trust-mainnet.json";
 import { expert, short, type NetworkName, type Status } from "./api.ts";
 import { Checkout } from "./Checkout.tsx";
 import { History } from "./History.tsx";
+import { Prices } from "./Prices.tsx";
+import { Promises } from "./Promises.tsx";
 import { Prove } from "./Prove.tsx";
 import { A, navigate, useLocation } from "./router.tsx";
 import { ago, CardHead, Count, EASE, rise, Skeleton, usePoll, ViewHead } from "./ui.tsx";
 
 interface Activity {
   kind: "certified" | "opened" | "paid" | string;
-  source: "testnet" | "mainnet" | "checkout";
+  source: "testnet" | "mainnet" | "checkout" | "tape" | "pledge";
   ledger: number;
   at: string;
   tx: string;
   id?: number;
   memo?: string;
   amount?: string;
+  price?: string;
 }
 
 interface InvoiceRow {
@@ -57,6 +62,8 @@ const VIEWS = [
   { path: "/app", label: "Overview", icon: LayoutDashboard, title: "Overview" },
   { path: "/app/prove", label: "Prove", icon: ShieldCheck, title: "Prove a transaction" },
   { path: "/app/checkout", label: "Checkout", icon: Receipt, title: "Checkout" },
+  { path: "/app/prices", label: "Prices", icon: CandlestickChart, title: "Prices" },
+  { path: "/app/promises", label: "Promises", icon: Handshake, title: "Promises" },
   { path: "/app/history", label: "ZK history", icon: Layers, title: "ZK history" },
 ];
 
@@ -64,6 +71,8 @@ const CONTRACTS = [
   { label: "Mainnet registry", id: deployment.registries.mainnet },
   { label: "Testnet registry", id: deployment.registries.testnet },
   { label: "Checkout", id: deployment.checkout },
+  { label: "Tape, prices", id: deployment.tape },
+  { label: "Pledge, promises", id: deployment.pledge },
 ];
 
 function Mark() {
@@ -122,13 +131,22 @@ export function Dashboard({ path }: { path: string }) {
             exit={{ opacity: 0, y: -8, filter: "blur(4px)" }}
             transition={{ duration: 0.32, ease: EASE }}
           >
-            {path === "/app/prove" ? <Prove /> : path === "/app/checkout" ? <Checkout /> : path === "/app/history" ? <History /> : <Overview status={status} />}
+            <View path={path} status={status} />
           </motion.main>
         </AnimatePresence>
       </div>
       <AnimatePresence>{palette && <Palette onClose={() => setPalette(false)} />}</AnimatePresence>
     </div>
   );
+}
+
+function View({ path, status }: { path: string; status?: Status }) {
+  if (path === "/app/prove") return <Prove />;
+  if (path === "/app/checkout") return <Checkout />;
+  if (path === "/app/prices") return <Prices />;
+  if (path === "/app/promises") return <Promises />;
+  if (path === "/app/history") return <History />;
+  return <Overview status={status} />;
 }
 
 /* ------------------------------------------------------------ Sidebar --- */
@@ -146,7 +164,7 @@ function Sidebar({ path, status }: { path: string; status?: Status }) {
         {VIEWS.map((v) => {
           const on = v.path === path;
           return (
-            <A key={v.path} href={v.path} aria-current={on ? "page" : undefined}>
+            <A key={v.path} href={v.path} aria-label={v.label} title={v.label} aria-current={on ? "page" : undefined}>
               {on && <motion.span layoutId="d-nav-ink" className="d-nav-ink" transition={{ type: "spring", stiffness: 420, damping: 36 }} />}
               <v.icon size={17} />
               <span>{v.label}</span>
@@ -207,6 +225,8 @@ function Palette({ onClose }: { onClose: () => void }) {
       { icon: ShieldCheck, label: "Prove a transaction", go: "/app/prove" },
       { icon: Globe, label: "Prove the demo mainnet payment", hint: `${Number(demo.mainnet.payment.amount)} ${demo.mainnet.payment.asset}`, go: `/app/prove?network=mainnet&tx=${demo.mainnet.transaction}&run=1` },
       { icon: FilePlus2, label: "Open an invoice", go: "/app/checkout" },
+      { icon: CandlestickChart, label: "Prices from proven trades", go: "/app/prices" },
+      { icon: Handshake, label: "Promise a payment with a bond", go: "/app/promises" },
       { icon: Layers, label: "ZK history: ledgers certified by proofs", go: "/app/history" },
       ...(invoices?.invoices ?? []).map((i) => ({ icon: FileText, label: `Invoice ${i.id}: ${i.title}`, hint: i.paid ? "Paid" : "Open", go: `/app/checkout?invoice=${i.id}` })),
       { icon: ArrowLeft, label: "Back to the site", go: "/" },
@@ -489,14 +509,14 @@ const FILTERS = [
 
 function Feed({ events, invoices }: { events?: Activity[]; invoices?: InvoiceRow[] }) {
   const [filter, setFilter] = useState<(typeof FILTERS)[number]["key"]>("all");
-  const shown = (events ?? []).filter((e) => filter === "all" || (filter === "certified" ? e.kind === "certified" : e.kind !== "certified"));
+  const shown = (events ?? []).filter((e) => filter === "all" || (filter === "certified" ? e.kind === "certified" : e.source === "checkout"));
   return (
     <>
       <CardHead
         icon={ActivityIcon}
         id="feed-title"
         title="Activity"
-        note="Events from the registries and Checkout"
+        note="Events from the contracts"
         action={
           <div className="d-seg" role="tablist" aria-label="Filter">
             {FILTERS.map((f) => (
@@ -516,7 +536,7 @@ function Feed({ events, invoices }: { events?: Activity[]; invoices?: InvoiceRow
         <ol className="d-feed">
           <AnimatePresence initial={false} mode="popLayout">
             {shown.map((e, i) => {
-              const Icon = e.kind === "certified" ? ShieldCheck : e.kind === "opened" ? FilePlus2 : Wallet;
+              const Icon = e.kind === "certified" ? ShieldCheck : e.kind === "opened" ? FilePlus2 : e.kind === "priced" ? CandlestickChart : e.source === "pledge" ? Handshake : Wallet;
               return (
                 <motion.li
                   key={`${e.tx}-${e.kind}-${e.id ?? e.ledger}`}
@@ -612,5 +632,9 @@ function describe(e: Activity, invoices?: InvoiceRow[]): string {
   if (e.kind === "certified") return `Certified ${e.source} ledger ${e.ledger.toLocaleString("en-US")}`;
   if (e.kind === "opened") return `Invoice ${e.id} opened with memo ${e.memo}`;
   if (e.kind === "paid") return `Invoice ${e.id} settled from the proof of a ${e.amount} ${asset} payment`;
+  if (e.kind === "priced") return `Feed ${e.id} priced at ${(Number(e.price) / 1e14).toFixed(5)} from ledger ${e.ledger.toLocaleString("en-US")}`;
+  if (e.kind === "promised") return `Promise ${e.id} made, bond locked`;
+  if (e.kind === "kept") return `Promise ${e.id} kept, bond returned`;
+  if (e.kind === "broken") return `Promise ${e.id} broken, bond paid out`;
   return `${e.kind} on ${e.source}`;
 }

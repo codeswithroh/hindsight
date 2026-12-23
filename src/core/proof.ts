@@ -104,6 +104,9 @@ export function externalizes(scpFile: Uint8Array, slot: number): Omit<Vote, "org
   return out;
 }
 
+/** An archive holds too few votes for a slot to certify its ledger directly. */
+export class TooFewVotes extends Error {}
+
 const hexOf = (b: Uint8Array) => Buffer.from(b).toString("hex");
 
 /**
@@ -132,7 +135,7 @@ export function chooseVotes(scpFile: Uint8Array, slot: number, trust: TrustSetJs
     }
   }
   if (orgs < trust.threshold) {
-    throw new Error(`slot ${slot}: only ${orgs} of the ${trust.threshold} organizations needed have archived votes`);
+    throw new TooFewVotes(`slot ${slot}: only ${orgs} of the ${trust.threshold} organizations needed have archived votes`);
   }
   return chosen;
 }
@@ -217,9 +220,8 @@ export const BATCH = 8;
 export const BATCH_HEADER_LEN = 436;
 
 /**
- * The 16 headers ending at ledger `end`, oldest first, from the headers of one
- * or two checkpoints. Throws if one is missing, has another size, or does not
- * name the one before it.
+ * The `BATCH` headers ending at ledger `end`, oldest first, from the headers of
+ * one or two checkpoints. Throws if one is missing or has another size.
  */
 export function batchHeaders(headers: Map<number, Uint8Array>, end: number): Uint8Array[] {
   const out: Uint8Array[] = [];

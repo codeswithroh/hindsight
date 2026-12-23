@@ -1,4 +1,4 @@
-import { ArrowUpRight, CircleCheck, CircleX, FilePlus2, FlaskConical, Globe, LoaderCircle, QrCode, Receipt, ShieldCheck, Wallet } from "lucide-react";
+import { ArrowUpRight, CircleCheck, CircleHelp, CircleX, FilePlus2, FlaskConical, Globe, LifeBuoy, LoaderCircle, QrCode, Receipt, ShieldCheck, Wallet } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { renderSVG } from "uqr";
@@ -149,6 +149,9 @@ function Slip({ id, openTx }: { id: number; openTx?: string }) {
   const [payError, setPayError] = useState<string>();
   const settling = useRun<{ result: unknown; hash: string }>();
   const started = useRef(false);
+  // A payment this page's test payer sent without the memo. Kept for the tab, with that payer's throwaway testnet key.
+  const lostKey = `lost-${id}`;
+  const [lost, setLost] = useState<{ tx: string; payer: string } | undefined>(() => JSON.parse(sessionStorage.getItem(lostKey) ?? "null") ?? undefined);
 
   useEffect(() => {
     let stop = false;
@@ -174,6 +177,23 @@ function Slip({ id, openTx }: { id: number; openTx?: string }) {
       settling.start(`/invoices/${id}/settle`, { hash: status.payment });
     }
   }, [status, id]);
+
+  const pay = async (memo: boolean) => {
+    setPaying(true);
+    setPayError(undefined);
+    try {
+      const r = await api<{ tx: string; payer?: string }>(`/invoices/${id}/pay`, { method: "POST", body: { memo } });
+      if (r.payer) {
+        const l = { tx: r.tx, payer: r.payer };
+        sessionStorage.setItem(lostKey, JSON.stringify(l));
+        setLost(l);
+        setPaying(false);
+      }
+    } catch (e) {
+      setPayError((e as Error).message);
+      setPaying(false);
+    }
+  };
 
   if (!status)
     return (
@@ -249,24 +269,27 @@ function Slip({ id, openTx }: { id: number; openTx?: string }) {
         <div className="d-slip-pay">
           <a className="d-btn d-btn-light-b" href={inv.payLink}><QrCode size={15} />Open in a Stellar wallet</a>
           {net === "testnet" && !inv.asset.code && !status.payment && (
-            <button
-              className="d-btn d-btn-primary"
-              disabled={paying}
-              onClick={async () => {
-                setPaying(true);
-                setPayError(undefined);
-                try {
-                  await api(`/invoices/${id}/pay`, { method: "POST", body: {} });
-                } catch (e) {
-                  setPayError((e as Error).message);
-                  setPaying(false);
-                }
-              }}
-            >
-              {paying ? <LoaderCircle size={15} className="d-spin" /> : <Wallet size={15} />}
-              {paying ? "Paying…" : "Pay with the test wallet"}
-            </button>
+            <>
+              <button className="d-btn d-btn-primary" disabled={paying || !!lost} onClick={() => pay(true)}>
+                {paying ? <LoaderCircle size={15} className="d-spin" /> : <Wallet size={15} />}
+                {paying ? "Paying…" : "Pay with the test wallet"}
+              </button>
+              {!lost && <button className="d-btn d-btn-light-b" disabled={paying} onClick={() => pay(false)}><CircleHelp size={15} />Pay, but forget the memo</button>}
+            </>
           )}
+        </div>
+      )}
+      {lost && !status.receipt && (
+        <div className="d-lost">
+          <p>
+            <b>This payment has no memo, so nothing links it to the invoice.</b> At an exchange it would wait for support.{" "}
+            <a href={expert("testnet", "tx", lost.tx)} target="_blank" rel="noreferrer">{short(lost.tx, 6)} <ArrowUpRight size={11} /></a>
+          </p>
+          <button className="d-btn d-btn-primary" disabled={settling.running} onClick={() => settling.start(`/invoices/${id}/rescue`, { hash: lost.tx, payer: lost.payer })}>
+            {settling.running ? <LoaderCircle size={15} className="d-spin" /> : <LifeBuoy size={15} />}
+            {settling.running ? "Rescuing…" : "Sign as the sender and rescue it"}
+          </button>
+          {settling.running && <p>{settling.steps.at(-1)?.text}</p>}
         </div>
       )}
       {payError && <p className="d-refusal"><CircleX size={15} />{payError}</p>}

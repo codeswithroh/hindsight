@@ -13,6 +13,7 @@ import {
   findTxSet,
   invocationPreimage,
   isEmptyValue,
+  TooFewVotes,
   type Vote,
 } from "./proof.ts";
 
@@ -89,7 +90,13 @@ export async function certifyLedger(net: NetworkName, seq: number, signer: Keypa
   }
   await ensureArchived(net, seq);
   const { header } = findHeader(await archiveFile(n, "ledger", checkpointOf(seq)), seq);
-  const votes: Vote[] = chooseVotes(await archiveFile(n, "scp", checkpointOf(seq + 1)), seq + 1, n.trust);
+  let votes: Vote[];
+  try {
+    votes = chooseVotes(await archiveFile(n, "scp", checkpointOf(seq + 1)), seq + 1, n.trust);
+  } catch (e) {
+    if (!(e instanceof TooFewVotes)) throw e;
+    return certifyFromLater(net, seq, signer, onStep, e);
+  }
   const orgs = [...new Set(votes.map((v) => v.org))];
   log(onStep, `Found ${votes.length} signed EXTERNALIZE votes for ledger ${seq + 1} from ${orgs.length} organization${orgs.length === 1 ? "" : "s"}: ${orgs.join(", ")}.`, undefined, "votes", { orgs, votes: votes.length, slot: seq + 1 });
 
@@ -135,6 +142,35 @@ export async function certifyLedger(net: NetworkName, seq: number, signer: Keypa
     transactions,
     alreadyCertified: false,
   };
+}
+
+/** How far past a ledger to look for one whose votes were all archived. */
+const REACH = 64;
+
+/**
+ * An archive node keeps the votes it happened to hear, and for some slots
+ * that is too few. Certifies the nearest later ledger that has enough, then
+ * walks back: each header names the hash of the one before it.
+ */
+async function certifyFromLater(net: NetworkName, seq: number, signer: Keypair, onStep: (s: Step) => void, why: Error): Promise<Certification> {
+  const n = NETWORKS[net];
+  for (let later = seq + 1; later <= seq + REACH; later++) {
+    try {
+      await ensureArchived(net, later);
+      chooseVotes(await archiveFile(n, "scp", checkpointOf(later + 1)), later + 1, n.trust);
+    } catch (e) {
+      if (e instanceof TooFewVotes) continue;
+      throw e;
+    }
+    log(onStep, `The archive kept too few votes for ledger ${seq} (${why.message}). Certifying ledger ${later} and walking back.`, undefined, "votes");
+    const from = await certifyLedger(net, later, signer, onStep);
+    const headers: Buffer[] = [];
+    for (let s = later; s >= seq; s--) headers.push(Buffer.from(findHeader(await archiveFile(n, "ledger", checkpointOf(s)), s).header));
+    const sent = await send<{ hash: Buffer }>(net, "certify_ancestors", signer, { headers });
+    log(onStep, `${later - seq} header hash${later - seq === 1 ? "" : "es"} lead back to ledger ${seq}; the registry certified it.`, sent.hash, "certified", { ledger: seq });
+    return { ...from, ledger: seq, hash: hex(sent.result.hash), transactions: [...from.transactions, sent.hash], alreadyCertified: false };
+  }
+  throw why;
 }
 
 /** Builds the proof for a transaction in a certified ledger. */

@@ -6,6 +6,9 @@ import { createHash } from "node:crypto";
 import { deployment, read } from "../src/core/chain.ts";
 import { getInvoice, getReceipt } from "../src/core/checkout.ts";
 import { NETWORKS } from "../src/core/networks.ts";
+import { getPromise } from "../src/core/pledge.ts";
+import { getTrades, quotePrice } from "../src/core/tape.ts";
+import apps from "../deployments/apps.json" with { type: "json" };
 import demo from "../deployments/demo.json" with { type: "json" };
 import zkTestnet from "../deployments/zk-testnet.json" with { type: "json" };
 import zkMainnet from "../deployments/zk-mainnet.json" with { type: "json" };
@@ -34,6 +37,21 @@ for (const [name, hash] of Object.entries(deployment.wasm)) {
     const h = createHash("sha256").update(readFileSync(local)).digest("hex");
     check(h === hash, `your local build of ${name} matches the deployed code`);
   }
+}
+
+// Each address runs that code.
+const instances: [string, string, string][] = [
+  ...Object.entries(deployment.registries).map(([net, id]): [string, string, string] => [`registry for ${net}`, id, deployment.wasm.hindsight]),
+  ["checkout", deployment.checkout, deployment.wasm.checkout],
+  ["tape", deployment.tape, deployment.wasm.tape],
+  ["pledge", deployment.pledge, deployment.wasm.pledge],
+];
+for (const [name, id, hash] of instances) {
+  const { Contract, xdr } = await import("@stellar/stellar-sdk");
+  const res = await rpc("getLedgerEntries", { keys: [new Contract(id).getFootprint().toXDR("base64")] });
+  const entry = res?.entries?.[0] && xdr.LedgerEntryData.fromXDR(res.entries[0].xdr, "base64");
+  const runs = entry && JSON.parse(JSON.stringify(entry, (_k, v) => (typeof v === "bigint" ? String(v) : v))).contract_data.val.contract_instance.executable.wasm;
+  check(runs === hash, `${name} ${id.slice(0, 8)}… runs code ${hash.slice(0, 12)}…`);
 }
 
 // Each registry holds the ledgers the demo certified.
@@ -75,6 +93,22 @@ if ("proven_tx" in zkMainnet) {
   check(mt?.ledger === p.ledger, `mainnet transaction ${p.mainnet_tx.slice(0, 12)}… is in ZK-opened ledger ${p.ledger}`);
   check((await horizonTx("testnet", p.prove_tx))?.successful === true, `its proof ${p.prove_tx.slice(0, 12)}… succeeded on testnet`);
 }
+
+// Prices: the exploit's trade is on the tape, and the contract still refuses to price it.
+const { exploit, prices, payments } = apps;
+const trade = await getTrades(exploit.feed, exploit.ledger);
+check(String(trade?.base) === exploit.trade.base && String(trade?.quote) === exploit.trade.quote, `tape holds the exploit's trade, ${exploit.attackPrice} USDC per USTRY in mainnet ledger ${exploit.ledger}`);
+const asked = await quotePrice(exploit.feed, exploit.window[1]!).then(() => "a price", (e: Error) => e.message);
+check(asked.includes(exploit.refused), `asked to price that window, tape refuses: ${exploit.refused}`);
+
+// Payments: the rescued invoice, and one promise kept and one broken.
+const lost = await horizonTx("testnet", payments.rescue.payment);
+check(lost?.successful === true && lost?.memo_type === "none", `the rescued payment ${payments.rescue.payment.slice(0, 12)}… carried no memo`);
+check((await getReceipt(payments.rescue.invoice))?.tx === payments.rescue.payment, `invoice ${payments.rescue.invoice} is paid by it all the same`);
+for (const p of [payments.kept, payments.broken]) check((await getPromise(p.promise)).state === p.state, `promise ${p.promise} is ${p.state}`);
+const sent = [...exploit.transactions, ...prices.transactions, prices.publish, payments.rescue.rescue, payments.kept.keep, payments.broken.claim];
+const results = await Promise.all(sent.map((h) => horizonTx("testnet", h)));
+check(results.every((t) => t?.successful === true), `all ${sent.length} testnet transactions behind these records succeeded`);
 
 console.log(failed ? `\n${failed} check(s) failed` : "\nEvery record checks out.");
 process.exit(failed ? 1 : 0);

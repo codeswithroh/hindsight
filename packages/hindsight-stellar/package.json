@@ -1,0 +1,16 @@
+{
+  "name": "hindsight-stellar",
+  "version": "0.1.0",
+  "description": "Prove Stellar transactions to Soroban contracts, from validator signatures. SDK and command line.",
+  "keywords": ["stellar", "soroban", "proof", "light-client", "scp", "payments", "oracle"],
+  "license": "Apache-2.0",
+  "repository": { "type": "git", "url": "git+https://github.com/codeswithroh/hindsight.git", "directory": "packages/hindsight-stellar" },
+  "homepage": "https://hindsight-tawny.vercel.app",
+  "type": "module",
+  "engines": { "node": ">=22.12" },
+  "bin": { "hindsight": "dist/cli.js" },
+  "exports": { ".": { "types": "./dist/types/src/sdk/index.d.ts", "default": "./dist/index.js" } },
+  "types": "./dist/types/src/sdk/index.d.ts",
+  "files": ["dist"],
+  "dependencies": { "@stellar/stellar-sdk": "^17.4.0" }
+}

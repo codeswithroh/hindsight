@@ -1,6 +1,7 @@
 import Lenis from "lenis";
 import { AnimatePresence, motion, useInView, useMotionValueEvent, useScroll, useTransform, type Variants } from "motion/react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import apps from "../../deployments/apps.json";
 import demo from "../../deployments/demo.json";
 import deployment from "../../deployments/testnet.json";
 import mainnetTrust from "../core/trust-mainnet.json";
@@ -96,6 +97,7 @@ export function Landing() {
         <Bento />
         <Story />
         <CheckoutBand />
+        <Fixes />
       </main>
       <Cloud />
       <main className="lp-frame">
@@ -199,6 +201,7 @@ function Nav() {
         <nav aria-label="Sections">
           <Jump to="how">How it works</Jump>
           <Jump to="checkout">Checkout</Jump>
+          <Jump to="fixes">What it fixes</Jump>
           <Jump to="developers">Developers</Jump>
           <Jump to="evidence">Evidence</Jump>
           <a href={SOURCE}>Source</a>
@@ -687,16 +690,21 @@ function Quorum() {
   );
 }
 
+/** The parts the recorded transaction set was hashed in, 100,000 bytes each. */
+const PARTS = Array.from({ length: Math.ceil(demo.mainnet.txSetBytes / 100_000) }, (_, i) => ({
+  bytes: Math.min(100_000, demo.mainnet.txSetBytes - i * 100_000),
+  at: (i * 100_000) / demo.mainnet.txSetBytes,
+}));
+
 function Chunks() {
   const [ref, k] = useLoop(41, 70);
   const bytes = Math.round((demo.mainnet.txSetBytes * k) / 40);
   return (
     <div ref={ref} className="ui ui-chunks">
       <header><span>Transaction set</span><b>{bytes.toLocaleString("en-US")} B</b></header>
-      <div className="bar"><i style={{ width: `${(k / 40) * 100}%` }} /><em style={{ left: "58.6%" }} /></div>
+      <div className="bar"><i style={{ width: `${(k / 40) * 100}%` }} />{PARTS.slice(1).map((c) => <em key={c.at} style={{ left: `${c.at * 100}%` }} />)}</div>
       <ol>
-        <li className={k >= 1 ? "on" : ""}>stage, part 1: 100,000 bytes</li>
-        <li className={k >= 24 ? "on" : ""}>stage, part 2: 70,464 bytes</li>
+        {PARTS.map((c, i) => <li key={c.at} className={k > c.at * 40 ? "on" : ""}>stage, part {i + 1}: {c.bytes.toLocaleString("en-US")} bytes</li>)}
         <li className={k >= 40 ? "on" : ""}>certify: sha256 matches the signed value</li>
       </ol>
     </div>
@@ -710,9 +718,9 @@ function Facts() {
       <header><span>prove_tx</span><b className={k >= 3 ? "ok" : ""}>{k >= 3 ? "Succeeded" : "Decoding…"}</b></header>
       <dl>
         <dt>Network</dt><dd>mainnet, ledger {demo.mainnet.ledger.toLocaleString("en-US")}</dd>
-        <dt>Paid</dt><dd className={k >= 1 ? "in" : ""}>{PAID} to {short(demo.mainnet.payment.to, 6)}</dd>
-        <dt>Paid</dt><dd className={k >= 2 ? "in" : ""}>3.43 USDC to GCAQSQ…IGJDSC</dd>
-        <dt>Fee</dt><dd className={k >= 3 ? "in" : ""}>0.00003 XLM, 2 operations</dd>
+        <dt>Paid</dt><dd className={k >= 1 ? "in" : ""}>{PAID}</dd>
+        <dt>To</dt><dd className={k >= 2 ? "in" : ""}>{short(demo.mainnet.payment.to, 6)}</dd>
+        <dt>Hash</dt><dd className={k >= 3 ? "in" : ""}>{short(demo.mainnet.transaction, 8)}</dd>
       </dl>
     </div>
   );
@@ -904,6 +912,39 @@ function CheckoutBand() {
   );
 }
 
+/* ------------------------------------------------------------ Fixes --- */
+
+function Fixes() {
+  return (
+    <section className="lp-checkout" id="fixes">
+      <Rise as="header" className="lp-head">
+        <h2 className="px"><Chars text="Three old problems, fixed with proof" /></h2>
+        <p>Each one costs people real money, and each comes down to a contract that couldn't see what happened. These run on testnet today.</p>
+      </Rise>
+      <ol className="flow">
+        <Rise as="li" i={0}>
+          <h3>A five-cent trade set the price</h3>
+          <p>
+            In February 2026 one trade at {Number(apps.exploit.attackPrice).toFixed(0)} dollars, a hundred times the real price, let someone borrow{" "}
+            about $10 million from YieldBlox. We proved that same ledger and asked our price contract. It refused.
+          </p>
+          <A href="/app/prices">Replay it</A>
+        </Rise>
+        <Rise as="li" i={1}>
+          <h3>A forgotten memo lost the money</h3>
+          <p>Send a payment without its memo and it sits there, unclaimed, until support answers. With Checkout the sender signs once, the proof shows it was their payment, and the invoice is paid.</p>
+          <a href={expert("testnet", "tx", apps.payments.rescue.rescue)}>See a rescue ↗</a>
+        </Rise>
+        <Rise as="li" i={2}>
+          <h3>A promised refund never came</h3>
+          <p>Lock a bond behind the promise. Prove the payment on time and the bond comes back. Miss the deadline and the other side gets it, with nobody to argue with.</p>
+          <A href="/app/promises">Make a promise</A>
+        </Rise>
+      </ol>
+    </section>
+  );
+}
+
 /* --------------------------------------------------------- Evidence --- */
 
 function Count({ to, suffix = "" }: { to: number; suffix?: string }) {
@@ -973,6 +1014,19 @@ pub fn unlock(env: Env, proof: TxProof) {
     assert!(paid && tx.close_time >= opened_at(&env));
     // grant access, release escrow, mint a receipt
 }`,
+  "AI agents": `claude mcp add --transport http hindsight https://hindsight-tawny.vercel.app/api/mcp
+
+# then just ask:
+#   "Did mainnet transaction ${demo.mainnet.transaction.slice(0, 12)}… really pay who it says?"
+#   "Bill G… 5 XLM for this report, and tell me when it settles."
+#   "What does a contract think XLM is worth right now?"`,
+  TypeScript: `import { proveTransaction, testWallet, transactionFacts } from "hindsight-stellar";
+
+const signer = await testWallet("relayer"); // or your own testnet Keypair
+const { proven } = await proveTransaction("mainnet", hash, signer);
+
+const { success, payments, memo } = transactionFacts(proven);
+// what the contract said, not what an API said`,
   "Command line": `git clone ${SOURCE}
 cd hindsight && npm install
 
@@ -984,7 +1038,7 @@ npm run verify`,
   "Run it yourself": `npm install && npm run dev
 # http://localhost:5173, no keys or environment variables
 
-cargo test        # both contracts, on real mainnet archive data`,
+cargo test        # every contract, on real mainnet archive data`,
 };
 
 function Developers() {
@@ -1034,6 +1088,8 @@ function Contracts() {
     { name: "Registry for mainnet ledgers", id: deployment.registries.mainnet, net: "mainnet" as const },
     { name: "Registry for testnet ledgers", id: deployment.registries.testnet, net: "testnet" as const },
     { name: "Checkout", id: deployment.checkout },
+    { name: "Tape, prices from proven trades", id: deployment.tape, text: "Refuses thin markets" },
+    { name: "Pledge, promises with a bond", id: deployment.pledge, text: "Kept or paid out" },
   ];
   return (
     <section className="lp-contracts" id="contracts">
@@ -1048,7 +1104,7 @@ function Contracts() {
             <a key={c.id} className="crow" href={expert("testnet", "contract", c.id)}>
               <span className="cname">{c.name}</span>
               <code>{short(c.id, 6)}</code>
-              <span className="cval">{s ? (s.newest ? `Newest certified #${s.newest.toLocaleString("en-US")}` : "None yet") : c.net ? "…" : status ? `${status.invoices} invoices` : "…"}</span>
+              <span className="cval">{s ? (s.newest ? `Newest certified #${s.newest.toLocaleString("en-US")}` : "None yet") : c.text ? c.text : c.net ? "…" : status ? `${status.invoices} invoices` : "…"}</span>
               <span className="arrow">↗</span>
             </a>
           );
@@ -1093,6 +1149,8 @@ function Footer() {
           <A href="/app">Dashboard</A>
           <A href="/app/prove">Prove a transaction</A>
           <A href="/app/checkout">Checkout</A>
+          <A href="/app/prices">Prices</A>
+          <A href="/app/promises">Promises</A>
         </nav>
         <nav aria-label="Resources">
           <h4>Resources</h4>

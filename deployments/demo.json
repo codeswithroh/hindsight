@@ -1,25 +1,27 @@
 {
-  "ranAt": "2026-12-22T14:35:55.193Z",
+  "ranAt": "2026-12-23T19:34:26.805Z",
   "contracts": {
     "registries": {
       "testnet": "CBXPKB7HRJBFB2BD6NBHXC3VMFWYIGYRUZKFX3CZCWRLTXCB35DUC3MP",
-      "mainnet": "CBXSM2GY2QL5RS3WGJAV6THRSK2JFUVYFLFXA4RLZVAOTAK343E27MVX"
+      "mainnet": "CBXSM2GY2QL5RS3WGJAV6THRSK2JFUVYFLFXA4RLZVAOTAK343E27MVX",
+      "mainnet-2026-02": "CASI55L2J3X5Q2NWDST3IJRHQ2CVZZTN4G4JSLJI4QCO7CRL3BJMSGTF"
     },
-    "checkout": "CDOZTAEAIHBVL3AH6JK2B6YYZRPEANVHTPEF7QQSK2BBEJOMYRCSVVBR"
+    "checkout": "CD37FNXQ7GAMHTEXRD7TVJA47RB4ZN6Y5HFHLENRDCTWOIRTZYCUFHIR"
   },
   "checkout": {
-    "invoice": 7,
-    "memo": "976304642",
+    "invoice": 2,
+    "memo": "335379912",
     "amountXlm": "12.5",
-    "merchant": "GC3V3POLJUP2NS33Q7IOHVJ4255WHLAYI2NJ76SHZ3ZZXTYOMSEZKV7O",
-    "open": "0f92c87c35b0df4da5a585d60e7ca1c4d0c7b23b08958fb9a26d82d45a2ca82c",
-    "payment": "1c2dde229e92867979c6df8a8836dff987277789e1e70d040a471f9c04abacc2",
-    "certified": 6385232,
-    "settle": "6e7987b3b44ff6a12f32399eca74920e7959cf833360b09ae284c5b966bdb976"
+    "merchant": "GD2WZ3RZ6XCFLD5CE2RFFFEYNYZWDPB3M63Z2E75VGVW4HXJOTRSKR2D",
+    "open": "dfa34640c388ec3f2296a2b8627d0333b42ecb3df839d40d4385ab5dbbdeca41",
+    "payment": "c3d12d42f37d879f5d90dbf2290cbc037bcb1efb88e9e7e2407d8c43f537f8ae",
+    "certified": 6406083,
+    "settle": "164ac70017887b87e835c53d5258fbf4a53b1d320e13e4b921f3c2dff4163c0e"
   },
   "mainnet": {
-    "transaction": "2b6948d7964e26e3273671884778fdb73fbb67e310634220f246c8c2f680abf3",
-    "ledger": 66131411,
+    "transaction": "3be4feae4ef9eecffbe7a10a3368a23df1074bedb6b57851fe625dabec2a16ff",
+    "ledger": 66152275,
+    "headerHash": "03bd78a3de9f4fcb154c5b213165a0d279c5b71f8b06f1753faa44098b1364a0",
     "votes": [
       {
         "node": "GAAV2GCVFLNN522ORUYFV33E76VPC22E72S75AQ6MBR5V45Z5DWVPWEU",
@@ -78,19 +80,18 @@
         "org": "LOBSTR"
       }
     ],
-    "txSetBytes": 229700,
+    "txSetBytes": 271220,
     "certifyTransactions": [
-      "f314567913f4f30dd19c6f7d3eca5c9b3e19757cfbe04f397d46761e99708f79",
-      "f0d368c45820482f796ef4586529bed20e398a54cb42ebb1fe3ebd2e7266ef71",
-      "6a4666d030972306e6d4a5792930df48663b8a049e1e447181f01c02e6d5732f",
-      "4c6fdfc11494a940d936c3ac382fc327cdf0a5d85e103705a2ec75de2a68908f"
+      "e3758b7cf239f4f4e95e65f13fd3bf2e68c4baccb36528ff9266e158b27eb23e",
+      "e178dfe6db639581ebb06c7f1c6b5396d1827ed1eca2ecfaa250447ea230ec29",
+      "24bf041565284213d4faa66202b0bc6feacbdf287c652ec3a6b961057e3605f0",
+      "a24b07c41dfeddb78d8c2860a5cc6b7afd75cf89a20537a4c73bd1e9ccc93b2c"
     ],
-    "prove": "68734cbf06a25fd9ab6abfc4bb379c78d4c5072a744c8b0569aae03bf89a54fb",
+    "prove": "1b44e358c2aa6d77caa7878678829252f2f1ed78d18a3d0b7839fc2d3a71f4c1",
     "payment": {
-      "amount": "1.4042320",
+      "amount": "285.8900000",
       "asset": "USDC",
-      "to": "GDTKXYZPOV3U7J3C5GD3QOOTQKAUQ3XARSN2IGYJZH2TBCZAZKAC3LFE"
-    },
-    "headerHash": "b92f3d962cc258adfec4d79d6f353c6ea631d0e8dde040ee8f002a244a8b5080"
+      "to": "GC23D4CXHJOOEF45NQRIJF4O7YHMLY4UEQFW2NFLI2EZ7DFTUV2MP6IO"
+    }
   }
 }

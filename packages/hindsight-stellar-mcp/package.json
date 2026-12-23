@@ -1,0 +1,14 @@
+{
+  "name": "hindsight-stellar-mcp",
+  "version": "0.1.0",
+  "description": "MCP server that lets AI agents prove Stellar payments, settle invoices and read trade-derived prices.",
+  "keywords": ["mcp", "model-context-protocol", "stellar", "soroban", "payments", "ai-agents"],
+  "license": "Apache-2.0",
+  "repository": { "type": "git", "url": "git+https://github.com/codeswithroh/hindsight.git", "directory": "packages/hindsight-stellar-mcp" },
+  "homepage": "https://hindsight-tawny.vercel.app",
+  "type": "module",
+  "engines": { "node": ">=22.12" },
+  "bin": { "hindsight-stellar-mcp": "dist/index.js" },
+  "files": ["dist"],
+  "dependencies": { "@modelcontextprotocol/server": "^2.6.0", "@stellar/stellar-sdk": "^17.4.0", "zod": "^4.6.7" }
+}

@@ -3,8 +3,14 @@
 
 import testnetTrust from "./trust-testnet.json" with { type: "json" };
 import mainnetTrust from "./trust-mainnet.json" with { type: "json" };
+import mainnetFeb2026Trust from "./trust-mainnet-2026-02.json" with { type: "json" };
 
-export type NetworkName = "testnet" | "mainnet";
+/**
+ * Whose ledgers a registry certifies. Validators change, so old mainnet
+ * ledgers need the registry of their own era: "mainnet-2026-02" trusts the
+ * organizations mainnet's validators signed for then (`npm run trust`).
+ */
+export type NetworkName = "testnet" | "mainnet" | "mainnet-2026-02";
 
 export interface TrustSetJson {
   network: string;
@@ -21,6 +27,13 @@ export interface Network {
   trust: TrustSetJson;
 }
 
+const mainnet: Omit<Network, "name" | "trust"> = {
+  passphrase: "Public Global Stellar Network ; September 2015",
+  archive: "https://history.stellar.org/prd/core-live/core_live_001",
+  rpc: "https://mainnet.sorobanrpc.com",
+  horizon: "https://horizon.stellar.org",
+};
+
 export const NETWORKS: Record<NetworkName, Network> = {
   testnet: {
     name: "testnet",
@@ -30,14 +43,8 @@ export const NETWORKS: Record<NetworkName, Network> = {
     horizon: "https://horizon-testnet.stellar.org",
     trust: testnetTrust,
   },
-  mainnet: {
-    name: "mainnet",
-    passphrase: "Public Global Stellar Network ; September 2015",
-    archive: "https://history.stellar.org/prd/core-live/core_live_001",
-    rpc: "https://mainnet.sorobanrpc.com",
-    horizon: "https://horizon.stellar.org",
-    trust: mainnetTrust,
-  },
+  mainnet: { ...mainnet, name: "mainnet", trust: mainnetTrust },
+  "mainnet-2026-02": { ...mainnet, name: "mainnet-2026-02", trust: mainnetFeb2026Trust },
 };
 
 /** Where every Hindsight contract runs. */

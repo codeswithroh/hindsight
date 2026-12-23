@@ -4,7 +4,7 @@
 extern crate std;
 
 use hindsight::testkit::{self as kit, x};
-use soroban_sdk::{testutils::Address as _, testutils::Ledger as _, Address, Bytes, BytesN, Env, String};
+use soroban_sdk::{testutils::Address as _, testutils::Ledger as _, Address, Bytes, BytesN, Env, IntoVal, String};
 
 use crate::{Checkout, CheckoutClient, Error, Invoice, Key, Terms, TxProof};
 
@@ -242,4 +242,88 @@ fn refuses_bad_terms() {
     let mut no_issuer = w.terms(&c, 1);
     no_issuer.issuer = None;
     assert_eq!(w.checkout.try_open(&merchant, &no_issuer), Err(Ok(ce(Error::BadTerms))));
+}
+
+/// The address of the account a case's payment came from.
+fn sender(env: &Env, w: &World, c: &Case) -> Address {
+    let tx = crate::RegistryClient::new(env, &w.registry).prove_tx(&w.proof(c));
+    address(env, &tx.payments.iter().find(|p| p.to.to_array() == c.pay_to).unwrap().from)
+}
+
+fn address(env: &Env, key: &BytesN<32>) -> Address {
+    use soroban_sdk::xdr::FromXdr;
+    Address::from_xdr(env, &crate::account(env, key)).unwrap()
+}
+
+#[test]
+fn the_sender_can_rescue_a_payment_without_its_memo() {
+    let env = Env::default();
+    env.cost_estimate().budget().reset_unlimited();
+    let w = world(&env);
+    let c = case(DEPOSIT);
+    let proof = w.proof(&c);
+    // The payment carries 305284393, which no invoice here has.
+    let id = w.checkout.open(&Address::generate(&env), &w.terms(&c, c.amount));
+    assert_eq!(w.checkout.try_settle(&id, &proof), Err(Ok(ce(Error::NoPayment))));
+
+    let payer = sender(&env, &w, &c);
+    let r = w.checkout.rescue(&id, &payer, &proof);
+    // The sender signed for this invoice and this transaction, nothing else.
+    let signed = env.auths();
+    assert_eq!(signed.len(), 1);
+    assert_eq!(signed[0].0, payer);
+    let soroban_sdk::testutils::AuthorizedFunction::Contract((_, _, args)) = &signed[0].1.function else { panic!() };
+    assert_eq!(args, &soroban_sdk::vec![&env, id.into_val(&env), r.tx.clone().into_val(&env)]);
+    assert_eq!(r.amount, c.amount);
+    assert_eq!(address(&env, &r.payer), payer);
+    assert!(w.checkout.is_paid(&id));
+
+    let second = w.checkout.open(&Address::generate(&env), &w.terms(&c, c.amount));
+    assert_eq!(w.checkout.try_rescue(&second, &payer, &proof), Err(Ok(ce(Error::TxUsed))));
+}
+
+#[test]
+fn nobody_else_can_rescue_a_payment() {
+    let env = Env::default();
+    env.cost_estimate().budget().reset_unlimited();
+    let w = world(&env);
+    let c = case(DEPOSIT);
+    let proof = w.proof(&c);
+    let id = w.checkout.open(&Address::generate(&env), &w.terms(&c, c.amount));
+    // Someone who signs, but did not send the money.
+    let stranger = Address::generate(&env);
+    assert_eq!(w.checkout.try_rescue(&id, &stranger, &proof), Err(Ok(ce(Error::NoPayment))));
+    // The sender's name, without their signature.
+    let payer = sender(&env, &w, &c);
+    env.set_auths(&[]);
+    assert!(w.checkout.try_rescue(&id, &payer, &proof).is_err());
+    assert!(!w.checkout.is_paid(&id));
+}
+
+#[test]
+fn a_payment_that_names_an_invoice_stays_there() {
+    let env = Env::default();
+    env.cost_estimate().budget().reset_unlimited();
+    let w = world(&env);
+    let c = case(DEPOSIT);
+    let named = w.open(w.terms(&c, c.amount), 305284393);
+    env.as_contract(&w.id, || env.storage().persistent().set(&Key::Memo(305284393), &named));
+    let other = w.checkout.open(&Address::generate(&env), &w.terms(&c, c.amount));
+    let payer = sender(&env, &w, &c);
+    assert_eq!(w.checkout.try_rescue(&other, &payer, &w.proof(&c)), Err(Ok(ce(Error::NotLost))));
+    w.checkout.settle(&named, &w.proof(&c));
+}
+
+#[test]
+fn reads_only_plain_numbers_from_memos() {
+    use crate::registry::{memo_number, Memo};
+    let env = Env::default();
+    let text = |s: &str| memo_number(&Memo::Text(Bytes::from_slice(&env, s.as_bytes())));
+    assert_eq!(memo_number(&Memo::Id(7)), Some(7));
+    assert_eq!(text("305284393"), Some(305284393));
+    assert_eq!(text("18446744073709551615"), Some(u64::MAX));
+    for bad in ["", "0305284393", " 305284393", "+5", "12a", "18446744073709551616"] {
+        assert_eq!(text(bad), None, "{bad}");
+    }
+    assert_eq!(memo_number(&Memo::None), None);
 }

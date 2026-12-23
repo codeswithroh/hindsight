@@ -4,8 +4,10 @@
 // Node. Long work streams its steps back in the response itself.
 
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { StrKey } from "@stellar/stellar-sdk";
-import { archivedLedger, deployment, findTx, latestLedger, read, recentEvents, testWallet, type ChainEvent, type WalletName } from "../src/core/chain.ts";
+import { toNodeHandler } from "@modelcontextprotocol/node";
+import { createMcpHandler } from "@modelcontextprotocol/server";
+import { Keypair, StrKey } from "@stellar/stellar-sdk";
+import { archivedLedger, deployment, exclusive, findTx, freshWallet, latestLedger, read, recentEvents, testWallet, type ChainEvent, type WalletName } from "../src/core/chain.ts";
 import {
   findPayment,
   fromStroops,
@@ -15,26 +17,21 @@ import {
   openInvoice,
   payFromTestWallet,
   payLink,
+  rescueInvoice,
   settleInvoice,
   type Invoice,
 } from "../src/core/checkout.ts";
 import { ensureArchived, proveCall, proveTransaction, type Step } from "../src/core/hindsight.ts";
 import { NETWORKS, type NetworkName } from "../src/core/networks.ts";
+import { claimPromise, getPromise, keepPromise, makePromise, promiseCount, type PaymentPromise } from "../src/core/pledge.ts";
 import { checkpointOf } from "../src/core/proof.ts";
+import { feedCount, getFeed, getPrice, getTrades, quotePrice, updatePrice } from "../src/core/tape.ts";
+import { createServer } from "../src/mcp/server.ts";
+
+/** The MCP server over HTTP. Stateless and public, like the rest of this API: it holds only testnet play money. */
+const mcp = toNodeHandler(createMcpHandler(createServer));
 
 // ---- Runs -----------------------------------------------------------------
-
-/**
- * One relayer key sends every transaction from this process, and staging
- * keys its state by that key, so chain writes run one at a time. Waiting for
- * the archive happens outside the lock.
- */
-let chainLock: Promise<unknown> = Promise.resolve();
-function exclusive<T>(work: () => Promise<T>): Promise<T> {
-  const run = chainLock.then(work, work);
-  chainLock = run.catch(() => {});
-  return run;
-}
 
 /** The archive hasn't published yet and this request has waited long enough: the page asks again. */
 class AskAgain extends Error {}
@@ -109,7 +106,7 @@ function cached<T>(key: string, ms: number, load: () => Promise<T>): Promise<T> 
 }
 
 /** Turns a contract event, as RPC gives it in JSON, into what happened. */
-function describe(e: ChainEvent): { kind: string; id?: number; ledger?: number; memo?: string; amount?: string; payment?: string } {
+function describe(e: ChainEvent): { kind: string; id?: number; ledger?: number; memo?: string; amount?: string; payment?: string; price?: string } {
   const t = e.topics as Record<string, unknown>[];
   const kind = String(t[0]?.symbol ?? "event");
   const v = e.value as Record<string, unknown>;
@@ -119,6 +116,12 @@ function describe(e: ChainEvent): { kind: string; id?: number; ledger?: number; 
     const [payment, , amount] = (v.vec as Record<string, unknown>[]) ?? [];
     return { kind, id: Number(t[1]?.u32), payment: String(payment?.bytes ?? ""), amount: fromStroops(BigInt(String(amount?.i64 ?? 0))) };
   }
+  const id = Number(t[1]?.u32);
+  if (kind === "priced") {
+    const [ledger, price] = (v.vec as Record<string, unknown>[]) ?? [];
+    return { kind, id, ledger: Number(ledger?.u32), price: String(price?.i128 ?? "0") };
+  }
+  if (kind === "promised" || kind === "kept" || kind === "broken") return { kind, id };
   return { kind };
 }
 
@@ -148,6 +151,19 @@ async function body(req: IncomingMessage): Promise<Record<string, unknown>> {
 const isHash = (h: unknown): h is string => typeof h === "string" && /^[0-9a-f]{64}$/i.test(h);
 const isNet = (n: unknown): n is NetworkName => n === "testnet" || n === "mainnet";
 
+function promiseView(p: PaymentPromise) {
+  return { ...p, amountText: fromStroops(p.amount), bondText: fromStroops(p.bond) };
+}
+
+/** A feed and its latest price, with what each ledger behind that price traded. */
+async function feedView(id: number, at?: number) {
+  const [feed, price] = await Promise.all([getFeed(id), getPrice(id)]);
+  const end = at ?? price?.ledger;
+  const window = end ? Array.from({ length: feed.window }, (_, i) => end - feed.window + 1 + i) : [];
+  const trades = await Promise.all(window.map(async (ledger) => ({ ledger, ...(await getTrades(id, ledger)) })));
+  return { feed, price, trades };
+}
+
 function invoiceView(inv: Invoice) {
   return { ...inv, amountText: fromStroops(inv.amount), payLink: payLink(inv) };
 }
@@ -158,6 +174,8 @@ export async function handle(req: IncomingMessage, res: ServerResponse): Promise
   const url = new URL(req.url ?? "/", "http://local");
   const path = url.pathname.replace(/^\/api/, "");
   try {
+    if (path === "/mcp") return await mcp(req, res);
+
     if (req.method === "GET" && path === "/status") {
       const nets = await Promise.all(
         (["testnet", "mainnet"] as const).map(async (n) => {
@@ -221,8 +239,31 @@ export async function handle(req: IncomingMessage, res: ServerResponse): Promise
     const pay = /^\/invoices\/(\d+)\/pay$/.exec(path);
     if (req.method === "POST" && pay) {
       const invoice = await getInvoice(Number(pay[1]));
+      if ((await body(req)).memo === false) {
+        // The page keeps this payer's key, as a wallet would: only the sender
+        // can rescue the payment. The account is new and holds testnet XLM only.
+        const payer = await freshWallet();
+        return send(res, 200, { tx: await payFromTestWallet(invoice, payer, false), payer: payer.secret() });
+      }
       const hash = await payFromTestWallet(invoice, await testWallet("customer"));
       return send(res, 200, { tx: hash });
+    }
+
+    // POST /invoices/:id/rescue {hash, payer} → job: settles a payment sent without its memo
+    const rescue = /^\/invoices\/(\d+)\/rescue$/.exec(path);
+    if (req.method === "POST" && rescue) {
+      const b = await body(req);
+      const id = Number(rescue[1]);
+      if (!isHash(b.hash) || !StrKey.isValidEd25519SecretSeed(String(b.payer))) return send(res, 400, { error: "give the payment's hash and the test payer" });
+      const [hash, payer] = [b.hash.toLowerCase(), Keypair.fromSecret(String(b.payer))];
+      return run(res, async (step) => {
+        const invoice = await getInvoice(id);
+        if (invoice.paid) return { result: await getReceipt(id) };
+        const found = await findTx(NETWORKS[invoice.network], hash);
+        await waitForArchive(invoice.network, found.ledger, step);
+        const signer = await testWallet("relayer");
+        return exclusive(() => rescueInvoice(id, hash, payer, signer, step));
+      });
     }
 
     // POST /invoices/:id/settle {hash} → job
@@ -251,12 +292,101 @@ export async function handle(req: IncomingMessage, res: ServerResponse): Promise
       return send(res, 200, { count, invoices: list });
     }
 
-    // GET /activity → what the registries and Checkout did lately, newest first
+    // GET /feeds → every price feed with its latest price
+    if (req.method === "GET" && path === "/feeds") {
+      const ids = Array.from({ length: await feedCount() }, (_, i) => i + 1);
+      return send(res, 200, { feeds: await Promise.all(ids.map(async (id) => ({ ...(await getFeed(id)), latest: await getPrice(id) }))) });
+    }
+
+    // GET /feeds/:id?ledger= → the feed, its price and the trades of that window
+    const feed = /^\/feeds\/(\d+)$/.exec(path);
+    if (req.method === "GET" && feed) {
+      const at = Number(url.searchParams.get("ledger")) || undefined;
+      return send(res, 200, await cached(`feed ${feed[1]} ${at}`, 10_000, () => feedView(Number(feed[1]), at)));
+    }
+
+    // GET /feeds/:id/quote?ledger= → the contract's price for a window, or its reason to refuse
+    const quote = /^\/feeds\/(\d+)\/quote$/.exec(path);
+    if (req.method === "GET" && quote) {
+      const asked = quotePrice(Number(quote[1]), Number(url.searchParams.get("ledger")));
+      return send(res, 200, await asked.then((price) => ({ price }), (e: Error) => ({ refused: friendly(e) })));
+    }
+
+    // POST /feeds/:id/update → job: proves the newest busy window and publishes its price
+    const update = /^\/feeds\/(\d+)\/update$/.exec(path);
+    if (req.method === "POST" && update) {
+      const id = Number(update[1]);
+      return run(res, async (step) => {
+        const signer = await testWallet("relayer");
+        const { price, hash } = await exclusive(() => updatePrice(id, signer, step));
+        return { price, tx: hash };
+      });
+    }
+
+    // GET /promises → the newest promises
+    if (req.method === "GET" && path === "/promises") {
+      const count = await promiseCount();
+      const ids = Array.from({ length: Math.min(count, 12) }, (_, i) => count - i);
+      return send(res, 200, { count, promises: await Promise.all(ids.map(async (id) => promiseView(await getPromise(id)))) });
+    }
+
+    // POST /promises {amount, bond, minutes, title} → a testnet promise from the demo merchant's side
+    if (req.method === "POST" && path === "/promises") {
+      const b = await body(req);
+      const minutes = Number(b.minutes);
+      if (!(minutes >= 2 && minutes <= 1440)) return send(res, 400, { error: "the deadline must be 2 minutes to a day away" });
+      const [signer, customer] = [await testWallet("relayer"), (await testWallet("customer")).publicKey()];
+      const made = await exclusive(() =>
+        makePromise(signer, {
+          network: "testnet",
+          payTo: customer,
+          asset: { code: "" },
+          amount: String(b.amount ?? ""),
+          title: String(b.title ?? "Refund").slice(0, 60),
+          deadline: Math.floor(Date.now() / 1000) + Math.round(minutes * 60),
+          grace: 900,
+          beneficiary: customer,
+          bondXlm: String(b.bond ?? ""),
+        }),
+      );
+      return send(res, 201, { promise: promiseView(made.result), tx: made.hash });
+    }
+
+    const act = /^\/promises\/(\d+)\/(pay|keep|claim)$/.exec(path);
+    if (req.method === "GET" && /^\/promises\/\d+$/.test(path)) {
+      const p = await getPromise(Number(path.split("/")[2]));
+      return send(res, 200, { promise: promiseView(p), payment: p.tx ?? (p.state === "open" ? await findPayment(p) : undefined) });
+    }
+    if (req.method === "POST" && act) {
+      const id = Number(act[1]);
+      const p = await getPromise(id);
+      // POST /promises/:id/pay → the demo merchant makes the promised payment
+      if (act[2] === "pay") return send(res, 200, { tx: await payFromTestWallet(p, await testWallet("merchant")) });
+      // POST /promises/:id/claim → the bond of a broken promise goes to its beneficiary
+      if (act[2] === "claim") {
+        const signer = await testWallet("relayer");
+        const sent = await exclusive(() => claimPromise(id, signer));
+        return send(res, 200, { promise: promiseView(sent.result), tx: sent.hash });
+      }
+      // POST /promises/:id/keep → job: proves the payment and returns the bond
+      return run(res, async (step) => {
+        const hash = await findPayment(p);
+        if (!hash) throw new Error("no payment with this promise's memo has landed yet");
+        await waitForArchive(p.network, (await findTx(NETWORKS[p.network], hash)).ledger, step);
+        const signer = await testWallet("relayer");
+        const sent = await exclusive(() => keepPromise(id, hash, signer, step));
+        return { promise: promiseView(sent.result), tx: sent.hash };
+      });
+    }
+
+    // GET /activity → what the contracts did lately, newest first
     if (req.method === "GET" && path === "/activity") {
       const names: Record<string, string> = {
         [deployment.registries.testnet]: "testnet",
         [deployment.registries.mainnet]: "mainnet",
         [deployment.checkout]: "checkout",
+        [deployment.tape]: "tape",
+        [deployment.pledge]: "pledge",
       };
       const events = await cached("activity", 20_000, () => recentEvents(Object.keys(names), 6_373_000));
       return send(res, 200, {

@@ -54,9 +54,10 @@ interface RawReceipt {
 const g = (b: Uint8Array) => StrKey.encodeEd25519PublicKey(Buffer.from(b));
 const hex = (b: Uint8Array) => Buffer.from(b).toString("hex");
 
-function networkOf(registry: string): NetworkName {
+/** Which network a registry certifies. */
+export function networkOf(registry: string): NetworkName {
   for (const n of Object.keys(deployment.registries) as NetworkName[]) if (registryId(n) === registry) return n;
-  throw new Error(`invoice names an unknown registry ${registry}`);
+  throw new Error(`unknown registry ${registry}`);
 }
 
 function decode(id: number, r: RawInvoice): Invoice {
@@ -144,7 +145,7 @@ export function payLink(inv: Invoice): string {
  * payment to its account after it opened, carrying its memo (as ID or
  * text) or sent to the matching muxed address.
  */
-export async function findPayment(inv: Invoice): Promise<string | undefined> {
+export async function findPayment(inv: Request): Promise<string | undefined> {
   const horizon = new Horizon.Server(NETWORKS[inv.network].horizon);
   const page = await retry(() =>
     horizon.payments().forAccount(inv.payTo).order("desc").limit(200).join("transactions").call(),
@@ -181,16 +182,40 @@ export async function settleInvoice(
 }
 
 /**
- * Pays a testnet invoice in XLM from a throwaway customer account, the way
- * any wallet would: one payment operation with the memo.
+ * Settles an invoice from a payment sent without its memo. `payer` must be
+ * the account that sent it: its signature says which invoice it was for.
  */
-export async function payFromTestWallet(inv: Invoice, customer: Keypair): Promise<string> {
+export async function rescueInvoice(
+  id: number,
+  hash: string,
+  payer: Keypair,
+  signer: Keypair,
+  onStep: (s: Step) => void = () => {},
+): Promise<Sent<Receipt>> {
+  const inv = await getInvoice(id);
+  const found = await findTx(NETWORKS[inv.network], hash);
+  await certifyLedger(inv.network, found.ledger, signer, onStep);
+  const proof = await txProof(inv.network, found);
+  const sent = await send<RawReceipt>("checkout", "rescue", payer, { id, payer: payer.publicKey(), proof });
+  onStep({ at: new Date().toISOString(), text: `The sender signed for the payment and invoice ${id} is paid.`, tx: sent.hash, phase: "settled" });
+  return { result: decodeReceipt(sent.result), hash: sent.hash };
+}
+
+/** What a payment must match: an invoice, or a promise. */
+export type Request = Pick<Invoice, "network" | "payTo" | "asset" | "amount" | "memo" | "opened">;
+
+/**
+ * Pays a testnet invoice in XLM from a throwaway customer account, the way
+ * any wallet would: one payment operation with the memo, or without it to
+ * show a rescue.
+ */
+export async function payFromTestWallet(inv: Request, customer: Keypair, withMemo = true): Promise<string> {
   if (inv.network !== "testnet" || inv.asset.code) throw new Error("the test wallet pays testnet XLM invoices only");
   const horizon = new Horizon.Server(HOME.horizon);
   const account = await retry(() => horizon.loadAccount(customer.publicKey()));
   const tx = new TransactionBuilder(account, { fee: "1000", networkPassphrase: HOME.passphrase })
     .addOperation(Operation.payment({ destination: inv.payTo, asset: Asset.native(), amount: fromStroops(inv.amount) }))
-    .addMemo(Memo.id(inv.memo))
+    .addMemo(withMemo ? Memo.id(inv.memo) : Memo.none())
     .setTimeout(60)
     .build();
   tx.sign(customer);
