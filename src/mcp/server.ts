@@ -26,7 +26,7 @@ import { transactionFacts } from "../sdk/facts.ts";
 // ---- Long work --------------------------------------------------------------
 
 /** Clients give up on a call after about a minute, so answer before that. */
-const ANSWER_WITHIN = 25_000;
+const ANSWER_WITHIN = 15_000;
 
 interface Job {
   steps: Step[];

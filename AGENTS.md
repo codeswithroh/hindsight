@@ -33,7 +33,7 @@ npm run demo        # optional: a fresh invoice paid, certified and settled on t
 - The registry's types (`TxProof`, `ProvenTx`, `Payment`, `Memo`) are mirrored in `contracts/checkout/src/registry.rs`, which Pledge shares. Change both or neither; the tests of both call the real registry and catch drift.
 - A trust set is fixed when a registry is deployed. Never add a way to change it. Ledgers from an older tier-1 get their own registry: `npm run trust`.
 - Tape compiles the registry's parsers from the same files (`#[path]`). Its feed terms never change after a feed opens.
-- MCP tools must answer within 25 seconds: wrap longer work in `long()`, and make repeating the same call safe.
+- MCP tools must answer within 15 seconds: wrap longer work in `long()`, and make repeating the same call safe.
 - Contracts must never extend their own instance TTL: that also extends the code, whose rent costs thousands of times more. `scripts/deploy.sh` extends code and instances once.
 - Authorize with `require_auth_for_args` and no arguments in calls that take large inputs (`stage`, staged `certify`). `require_auth` copies every argument into the auth entry and doubles the transaction.
 - Nothing random may decide which storage a call touches: simulation and execution would disagree.

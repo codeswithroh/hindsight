@@ -30,7 +30,7 @@ import { feedCount, getFeed, getPrice, getTrades, quotePrice, updatePrice } from
 import { createServer } from "../src/mcp/server.ts";
 
 /** The MCP server over HTTP. Stateless and public, like the rest of this API: it holds only testnet play money. */
-const mcp = toNodeHandler(createMcpHandler(() => createServer({ keepAlive: waitUntil })));
+const mcp = toNodeHandler(createMcpHandler(() => createServer({ keepAlive: waitUntil }), { keepAliveMs: 5_000 }));
 
 // ---- Runs -----------------------------------------------------------------
 

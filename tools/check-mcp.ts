@@ -15,8 +15,14 @@ await client.connect(new StreamableHTTPClientTransport(new URL(url)));
 /** Calls a tool, and calls it again while it answers "running", as its description asks. */
 async function call(name: string, input: Record<string, unknown>) {
   const t0 = Date.now();
+  let dropped = 0;
   for (;;) {
-    const r = await client.callTool({ name, arguments: input });
+    const r = await client.callTool({ name, arguments: input }, { timeout: 30_000 }).catch((e) => {
+      // A dropped connection loses the answer, not the work: ask again.
+      if (++dropped > 3 || !/timed out/.test(String(e))) throw e;
+      console.log(`[${((Date.now() - t0) / 1000).toFixed(0)}s] ${name}: no answer in 30 seconds, asking again`);
+    });
+    if (!r) continue;
     const text = (r.content as { text?: string }[]).map((c) => c.text ?? "").join("\n");
     console.log(`[${((Date.now() - t0) / 1000).toFixed(0)}s] ${name}: ${text.slice(0, 600)}`);
     if (r.isError) throw new Error(`${name} failed`);

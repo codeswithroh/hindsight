@@ -24,7 +24,7 @@ Then ask: *"Prove mainnet transaction 2b6948d7964e26e3273671884778fdb73fbb67e310
 | `hindsight_make_promise`, `hindsight_get_promise`, `hindsight_keep_promise`, `hindsight_claim_promise` | a payment promised by a deadline, backed by a bond |
 | `hindsight_list_feeds`, `hindsight_quote_price`, `hindsight_update_price` | prices from proven trades |
 
-Long proofs answer `running` after 25 seconds; calling the tool again with the same arguments picks up the result.
+Long proofs answer `running` after 15 seconds; calling the tool again with the same arguments picks up the result.
 
 It reads mainnet and writes only to testnet, with throwaway wallets it makes in `~/.hindsight`. To use your own testnet accounts, set `HINDSIGHT_RELAYER_SECRET` (pays fees, locks bonds) and `HINDSIGHT_CUSTOMER_SECRET` (pays and rescues invoices). Never put a mainnet key there.
 
