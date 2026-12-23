@@ -4,5 +4,5 @@
 import { serveStdio } from "@modelcontextprotocol/server/stdio";
 import { createServer } from "./server.ts";
 
-serveStdio(createServer);
+serveStdio(() => createServer());
 console.error("hindsight-stellar-mcp is running on stdio"); // stdout carries the protocol

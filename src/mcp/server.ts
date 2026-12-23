@@ -26,13 +26,16 @@ import { transactionFacts } from "../sdk/facts.ts";
 // ---- Long work --------------------------------------------------------------
 
 /** Clients give up on a call after about a minute, so answer before that. */
-const ANSWER_WITHIN = 45_000;
+const ANSWER_WITHIN = 25_000;
 
 interface Job {
   steps: Step[];
   done: Promise<unknown>;
 }
 const jobs = new Map<string, Job>();
+
+/** Tells the host that work goes on after the answer. Without it, a serverless host freezes the job mid-transaction. */
+let keepAlive: (work: Promise<unknown>) => void = () => {};
 
 /**
  * Proving can take minutes. A call that is not done in time returns its steps
@@ -45,6 +48,7 @@ async function long(key: string, work: (step: (s: Step) => void) => Promise<unkn
     const steps: Step[] = [];
     job = { steps, done: work((s) => steps.push(s)) };
     jobs.set(key, job);
+    keepAlive(job.done.catch(() => {}));
     const forget = () => setTimeout(() => jobs.delete(key), 60_000).unref();
     job.done.then(forget, () => jobs.delete(key));
   }
@@ -77,6 +81,7 @@ const guard =
     try {
       return await work(args);
     } catch (e) {
+      console.error(e); // stderr: stdout carries the protocol
       const text = String((e as Error).message ?? e).split("\n")[0]!;
       const next = e instanceof NotYetArchived ? " Wait that long, then call this tool again with the same arguments." : "";
       const refused = /Error\(Contract, #(\d+)\)\s*(\w+)?/.exec(text);
@@ -158,7 +163,8 @@ const INSTRUCTIONS = `Hindsight proves Stellar history to Soroban contracts. A r
 Everything is written to testnet and paid for by a throwaway testnet wallet. Mainnet is only read.
 A payment can be proven 2 to 6 minutes after it lands, once the history archive publishes its ledger. Tools that prove something may answer status "running": call again with the same arguments.`;
 
-export function createServer(): McpServer {
+export function createServer(host: { keepAlive?: typeof keepAlive } = {}): McpServer {
+  if (host.keepAlive) keepAlive = host.keepAlive;
   const server = new McpServer({ name: "hindsight-stellar-mcp", version: "0.1.0" }, { instructions: INSTRUCTIONS });
 
   server.registerTool(

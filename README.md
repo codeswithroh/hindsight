@@ -20,6 +20,8 @@ Three contracts use the registry, each for a problem that has cost Stellar users
 
 ## Try it
 
+Watch the [two-minute demo](https://www.youtube.com/watch?v=M7d2Py-EkxE).
+
 Live: **https://hindsight-tawny.vercel.app** (the app is at [/app](https://hindsight-tawny.vercel.app/app)). Or run it yourself:
 
 ```bash

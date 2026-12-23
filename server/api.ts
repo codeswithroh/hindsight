@@ -7,6 +7,7 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import { toNodeHandler } from "@modelcontextprotocol/node";
 import { createMcpHandler } from "@modelcontextprotocol/server";
 import { Keypair, StrKey } from "@stellar/stellar-sdk";
+import { waitUntil } from "@vercel/functions";
 import { archivedLedger, deployment, exclusive, findTx, freshWallet, latestLedger, read, recentEvents, testWallet, type ChainEvent, type WalletName } from "../src/core/chain.ts";
 import {
   findPayment,
@@ -29,7 +30,7 @@ import { feedCount, getFeed, getPrice, getTrades, quotePrice, updatePrice } from
 import { createServer } from "../src/mcp/server.ts";
 
 /** The MCP server over HTTP. Stateless and public, like the rest of this API: it holds only testnet play money. */
-const mcp = toNodeHandler(createMcpHandler(createServer));
+const mcp = toNodeHandler(createMcpHandler(() => createServer({ keepAlive: waitUntil })));
 
 // ---- Runs -----------------------------------------------------------------
 
@@ -406,6 +407,7 @@ export async function handle(req: IncomingMessage, res: ServerResponse): Promise
 
     send(res, 404, { error: `no route ${req.method} ${path}` });
   } catch (e) {
+    console.error(req.method, path, e);
     send(res, 500, { error: friendly(e as Error) });
   }
 }
