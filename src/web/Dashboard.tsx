@@ -18,6 +18,7 @@ import {
   Search,
   ShieldCheck,
   Timer,
+  VenetianMask,
   Wallet,
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
@@ -27,6 +28,7 @@ import deployment from "../../deployments/testnet.json";
 import mainnetTrust from "../core/trust-mainnet.json";
 import { expert, short, type NetworkName, type Status } from "./api.ts";
 import { Checkout } from "./Checkout.tsx";
+import { Fool } from "./Fool.tsx";
 import { History } from "./History.tsx";
 import { Prices } from "./Prices.tsx";
 import { Promises } from "./Promises.tsx";
@@ -61,6 +63,7 @@ interface InvoiceRow {
 const VIEWS = [
   { path: "/app", label: "Overview", icon: LayoutDashboard, title: "Overview" },
   { path: "/app/prove", label: "Prove", icon: ShieldCheck, title: "Prove a transaction" },
+  { path: "/app/fool", label: "Try to fool it", icon: VenetianMask, title: "Try to fool it" },
   { path: "/app/checkout", label: "Checkout", icon: Receipt, title: "Checkout" },
   { path: "/app/prices", label: "Prices", icon: CandlestickChart, title: "Prices" },
   { path: "/app/promises", label: "Promises", icon: Handshake, title: "Promises" },
@@ -142,6 +145,7 @@ export function Dashboard({ path }: { path: string }) {
 
 function View({ path, status }: { path: string; status?: Status }) {
   if (path === "/app/prove") return <Prove />;
+  if (path === "/app/fool") return <Fool />;
   if (path === "/app/checkout") return <Checkout />;
   if (path === "/app/prices") return <Prices />;
   if (path === "/app/promises") return <Promises />;
@@ -224,6 +228,7 @@ function Palette({ onClose }: { onClose: () => void }) {
       { icon: LayoutDashboard, label: "Overview", go: "/app" },
       { icon: ShieldCheck, label: "Prove a transaction", go: "/app/prove" },
       { icon: Globe, label: "Prove the demo mainnet payment", hint: `${Number(demo.mainnet.payment.amount)} ${demo.mainnet.payment.asset}`, go: `/app/prove?network=mainnet&tx=${demo.mainnet.transaction}&run=1` },
+      { icon: VenetianMask, label: "Try to fool the contract with a forged payment", go: "/app/fool" },
       { icon: FilePlus2, label: "Open an invoice", go: "/app/checkout" },
       { icon: CandlestickChart, label: "Prices from proven trades", go: "/app/prices" },
       { icon: Handshake, label: "Promise a payment with a bond", go: "/app/promises" },

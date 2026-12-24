@@ -22,6 +22,8 @@ import {
   settleInvoice,
   type Invoice,
 } from "../src/core/checkout.ts";
+import { CHEATS, type Cheat } from "../src/core/forge.ts";
+import { BadLie, readLie, tellTruth, tryToFool } from "../src/core/fool.ts";
 import { ensureArchived, proveCall, proveTransaction, type Step } from "../src/core/hindsight.ts";
 import { NETWORKS, type NetworkName } from "../src/core/networks.ts";
 import { claimPromise, getPromise, keepPromise, makePromise, promiseCount, type PaymentPromise } from "../src/core/pledge.ts";
@@ -285,6 +287,13 @@ export async function handle(req: IncomingMessage, res: ServerResponse): Promise
       });
     }
 
+    if (req.method === "POST" && path === "/fool") {
+      const b = await body(req);
+      if (b.cheat === undefined) return send(res, 200, await cached("truth", 5_000, tellTruth));
+      if (!CHEATS.includes(b.cheat as Cheat)) return send(res, 400, { error: `cheat must be one of: ${CHEATS.join(", ")}` });
+      return send(res, 200, await tryToFool(readLie(String(b.amount ?? ""), String(b.to ?? "")), b.cheat as Cheat));
+    }
+
     // GET /invoices → the newest invoices, for the dashboard
     if (req.method === "GET" && path === "/invoices") {
       const count = await invoiceCount();
@@ -407,6 +416,7 @@ export async function handle(req: IncomingMessage, res: ServerResponse): Promise
 
     send(res, 404, { error: `no route ${req.method} ${path}` });
   } catch (e) {
+    if (e instanceof BadLie) return send(res, 400, { error: e.message });
     console.error(req.method, path, e);
     send(res, 500, { error: friendly(e as Error) });
   }

@@ -1,23 +1,11 @@
 // The proof builder against real mainnet and testnet archive files.
 
 import { hash, Keypair } from "@stellar/stellar-sdk";
-import { readFileSync } from "node:fs";
-import { gunzipSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
+import { file, framed, hex, LEDGER, sha } from "./archive.ts";
 import { NETWORKS } from "../src/core/networks.ts";
 import { allHeaders, archivePath, batchHeaders, checkpointOf, chooseVotes, findHeader, findResults, findTxSet, headerSeq, TooFewVotes } from "../src/core/proof.ts";
 
-const file = (name: string) => new Uint8Array(gunzipSync(readFileSync(new URL(`../contracts/hindsight/testdata/${name}.xdr.gz`, import.meta.url))));
-/** The results fixture is one entry; archive files put a length before each. */
-const framed = (entry: Uint8Array) => {
-  const length = Buffer.alloc(4);
-  length.writeUInt32BE((entry.length | 0x80000000) >>> 0);
-  return new Uint8Array(Buffer.concat([length, entry]));
-};
-const hex = (b: Uint8Array) => Buffer.from(b).toString("hex");
-const sha = (b: Uint8Array) => hex(hash(Buffer.from(b)));
-
-const LEDGER = 64_791_359;
 const headers = allHeaders(file("mainnet/ledger-03dca33f"));
 const { header } = findHeader(file("mainnet/ledger-03dca33f"), LEDGER);
 const scp = file("mainnet/scp-03dca37f");

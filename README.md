@@ -8,6 +8,21 @@ Because the trust set is just data, a registry on testnet can certify **mainnet*
 
 Older history costs one proof per eight ledgers. A zero-knowledge circuit shows that eight ledger headers hash into a certified one, and the registry checks the Groth16 proof with Soroban's BN254 pairing: 384 bytes and 12% of a transaction's budget, where signatures would need eight sets of tier-1 votes and transaction sets. Each proof also certifies the ledger before the batch, so proofs chain back through history.
 
+## Try to fool it
+
+Open **https://hindsight-tawny.vercel.app/app/fool**, take a real 285.89 USDC mainnet payment and change it. No wallet, no fee: the deployed registry checks every attempt in a simulation. Each cheat repairs what gave the last one away.
+
+| You forge | The registry answers | Because |
+| --- | --- | --- |
+| the amount or the recipient | `NotInLedger` | the payment's hash changed, and the ledger has no such transaction |
+| the ledger's results too | `ResultsMismatch` | the header holds the hash of the real results |
+| the ledger header too | `NotCertified` | the validators certified another hash for that ledger |
+| a transaction set that names your header | `TxSetMismatch` | the validators voted for another set |
+| the validators' votes too | the host's ed25519 check fails | each signature covers every byte of its vote |
+| the signatures, with your own keys | `Untrusted` | your keys are not in the trust set |
+
+What is left is getting 7 of mainnet's 10 tier-1 organizations to sign your ledger. `src/core/forge.ts` builds the forgeries, and `npm run verify` sends all six to the live contract.
+
 ## What it fixes
 
 Three contracts use the registry, each for a problem that has cost Stellar users money.
@@ -27,7 +42,7 @@ Three contracts use the registry, each for a problem that has cost Stellar users
 
 ## How to run
 
-Watch the [two-minute demo](https://www.youtube.com/watch?v=M7d2Py-EkxE) (it was recorded before prices, promises and rescues were added).
+Watch the [two-minute demo](https://www.youtube.com/watch?v=M7d2Py-EkxE) (it was recorded before the forgery challenge, prices, promises and rescues were added).
 
 Live: **https://hindsight-tawny.vercel.app** (the app is at [/app](https://hindsight-tawny.vercel.app/app)). Or run it yourself:
 

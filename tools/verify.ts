@@ -5,6 +5,8 @@ import { existsSync, readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { deployment, read } from "../src/core/chain.ts";
 import { getInvoice, getReceipt } from "../src/core/checkout.ts";
+import { readLie, tellTruth, tryToFool } from "../src/core/fool.ts";
+import type { Cheat } from "../src/core/forge.ts";
 import { NETWORKS } from "../src/core/networks.ts";
 import { getPromise } from "../src/core/pledge.ts";
 import { getTrades, quotePrice } from "../src/core/tape.ts";
@@ -92,6 +94,21 @@ if ("proven_tx" in zkMainnet) {
   const mt = await horizonTx("mainnet", p.mainnet_tx);
   check(mt?.ledger === p.ledger, `mainnet transaction ${p.mainnet_tx.slice(0, 12)}… is in ZK-opened ledger ${p.ledger}`);
   check((await horizonTx("testnet", p.prove_tx))?.successful === true, `its proof ${p.prove_tx.slice(0, 12)}… succeeded on testnet`);
+}
+
+const caughtBy: Record<Cheat, string> = {
+  payment: "NotInLedger",
+  results: "ResultsMismatch",
+  header: "NotCertified",
+  set: "TxSetMismatch",
+  votes: "BadSignature",
+  keys: "Untrusted",
+};
+check((await tellTruth()).accepted?.success === true, "the mainnet registry proves the payment behind the forgery challenge");
+const lie = readLie("28589000", demo.mainnet.payment.to);
+for (const [cheat, name] of Object.entries(caughtBy)) {
+  const { refused } = await tryToFool(lie, cheat as Cheat);
+  check(refused?.name === name, `forging the ${cheat} is refused with ${name}`);
 }
 
 // Prices: the exploit's trade is on the tape, and the contract still refuses to price it.

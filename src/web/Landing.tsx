@@ -5,6 +5,7 @@ import apps from "../../deployments/apps.json";
 import demo from "../../deployments/demo.json";
 import deployment from "../../deployments/testnet.json";
 import mainnetTrust from "../core/trust-mainnet.json";
+import { BIG_LIE, REAL, reason, refusalLabel, useFool } from "./fool.ts";
 import { api, expert, short, type Status } from "./api.ts";
 import { Halftone, stills, type View } from "./halftone.ts";
 import { A } from "./router.tsx";
@@ -15,7 +16,6 @@ const ORGS = mainnetTrust.orgs.map((o) => o.name);
 const SIGNED = [...new Set(demo.mainnet.votes.map((v) => v.org))];
 const AMOUNT = Number(demo.mainnet.payment.amount).toLocaleString("en-US", { maximumFractionDigits: 2 });
 const PAID = `${AMOUNT} ${demo.mainnet.payment.asset}`;
-const RERUN = `/app/prove?network=mainnet&tx=${demo.mainnet.transaction}&run=1`;
 const HEADER_HASH = demo.mainnet.headerHash;
 const EASE = [0.22, 1, 0.36, 1] as const;
 // Stand-in hashes for the other rows of the results diagram.
@@ -94,6 +94,7 @@ export function Landing() {
       </section>
       <main className="lp-frame">
         <Intro />
+        <Dare />
         <Bento />
         <Story />
         <CheckoutBand />
@@ -200,6 +201,7 @@ function Nav() {
         </a>
         <nav aria-label="Sections">
           <Jump to="how">How it works</Jump>
+          <Jump to="fool">Try to fool it</Jump>
           <Jump to="checkout">Checkout</Jump>
           <Jump to="fixes">What it fixes</Jump>
           <Jump to="developers">Developers</Jump>
@@ -461,11 +463,11 @@ function Flight({ ready }: { ready: boolean }) {
             </h1>
             <motion.p className="lp-lede" initial={{ opacity: 0, y: 14 }} animate={ready ? { opacity: 1, y: 0 } : {}} transition={{ delay: 1.1, duration: 0.9, ease: EASE }}>
               Hindsight proves any Stellar transaction inside a Soroban contract, from the validators' own signatures. No
-              oracle, no indexer, nobody to trust.
+              oracle, no indexer, no server to trust.
             </motion.p>
             <motion.div className="lp-actions" initial={{ opacity: 0, y: 14 }} animate={ready ? { opacity: 1, y: 0 } : {}} transition={{ delay: 1.3, duration: 0.9, ease: EASE }}>
               <A className="btn btn-light btn-lg" href="/app/prove">Prove a transaction</A>
-              <A className="btn btn-dark btn-lg" href={RERUN}>Watch a mainnet proof</A>
+              <Jump className="btn btn-dark btn-lg" to="fool">Try to fool it</Jump>
             </motion.div>
           </div>
           {CHAPTERS.map((ch, i) => (
@@ -595,6 +597,69 @@ function Intro() {
           gives it a registry that certifies ledgers from validator signatures, then proves any transaction in them: who
           paid whom, how much, with which memo, and whether it succeeded.
         </p>
+      </Rise>
+    </section>
+  );
+}
+
+function Dare() {
+  const [amount, setAmount] = useState(BIG_LIE);
+  const fool = useFool();
+  const [caught] = fool.attempts;
+  const honest = Number(amount) === Number(REAL.amount);
+  return (
+    <section className="dare" id="fool">
+      <Rise className="dare-in">
+        <header>
+          <h2 className="px"><Chars text="Go on, lie to it." /></h2>
+          <p>
+            Somebody was paid {REAL.amount} {REAL.asset} on Stellar mainnet. Tell the contract it was more. The real one answers, from testnet, and you don't need a wallet.
+          </p>
+        </header>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            fool.cheat({ amount, to: REAL.to });
+          }}
+        >
+          <label className="dare-amount">
+            <small>They were paid</small>
+            <span>
+              <input
+                value={amount}
+                size={Math.max(3, amount.length)}
+                inputMode="decimal"
+                autoComplete="off"
+                aria-label={`Amount in ${REAL.asset}`}
+                onChange={(e) => {
+                  setAmount(e.target.value.replace(/[^\d.]/g, ""));
+                  fool.reset();
+                }}
+              />
+              {REAL.asset}
+            </span>
+          </label>
+          {caught ? (
+            <A className="btn btn-light btn-lg" href={`/app/fool?amount=${amount}&run=1`}>Forge the rest of the ledger too</A>
+          ) : (
+            <button className="btn btn-light btn-lg" disabled={!!fool.busy || honest} title={honest ? "That's the real amount. Change it first." : undefined}>
+              {fool.busy ? "Asking the contract…" : "Send the lie"}
+            </button>
+          )}
+        </form>
+        <div className="dare-answer" role="status">
+          <AnimatePresence mode="wait">
+            {fool.error && <motion.p key="error" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>{fool.error}</motion.p>}
+            {caught?.verdict.refused && (
+              <motion.p key="caught" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.5, ease: EASE }}>
+                <motion.b initial={{ scale: 1.8, rotate: -9, opacity: 0 }} animate={{ scale: 1, rotate: -2, opacity: 1 }} transition={{ type: "spring", stiffness: 380, damping: 18 }}>
+                  {refusalLabel(caught.verdict)}
+                </motion.b>
+                {reason(caught.verdict.refused.name)}
+              </motion.p>
+            )}
+          </AnimatePresence>
+        </div>
       </Rise>
     </section>
   );

@@ -518,3 +518,43 @@ kbd { display: inline-flex; align-items: center; gap: 2px; font-family: var(--mo
 .d-lost b { color: var(--ink); }
 @media (max-width: 400px) { .d .d-nav { gap: 0; } .d .d-nav a { padding: 7px; } }
 @media (max-width: 600px) { .p-bubbles text { font-size: 16px; } }
+
+.fl-bill { margin-bottom: 18px; padding: 16px 18px; border-radius: 8px; background: var(--paper); border: 1px dashed #c8cbe0; }
+.fl-bill p { margin: 0; }
+.fl-real { display: flex; align-items: baseline; gap: 10px; color: var(--ink-3); font-family: var(--mono); font-size: 13px; }
+.d .fl-real a { display: inline-flex; align-items: center; gap: 2px; font-size: 12px; }
+.fl-lie { font-family: var(--px); font-size: clamp(30px, 3.6vw, 48px); line-height: 1.15; overflow-wrap: anywhere; color: var(--no); font-variant-numeric: tabular-nums; }
+.fl-lie span { font-size: 18px; color: var(--ink-2); }
+.fl-to { font-family: var(--mono); font-size: 12.5px; color: var(--ink-2); }
+.fl-more { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.fl-yes { display: flex; align-items: center; gap: 8px; margin: 0; padding: 12px 14px; border-radius: 6px; background: var(--ok-soft); color: var(--ok); font-weight: 600; font-size: 14px; }
+
+.fl-locks { list-style: none; margin: 0; padding: 0; display: grid; }
+.fl-lock { position: relative; display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 12px; padding-bottom: 16px; color: var(--ink-3); }
+.fl-lock > div { min-width: 0; }
+.fl-lock::before { content: ""; position: absolute; left: 14px; top: 32px; bottom: 2px; width: 2px; background: var(--rule); transition: background 0.5s; }
+.fl-lock:last-child::before { display: none; }
+.fl-lock.is-caught::before { background: var(--no); }
+.fl-n { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--rule); background: var(--paper); font-family: var(--mono); font-size: 12px; transition: background 0.3s, color 0.3s; }
+.fl-lock.is-running .fl-n { background: var(--cobalt-soft); color: var(--cobalt); border-color: transparent; }
+.fl-lock.is-caught .fl-n { background: var(--no); color: #fff; border-color: transparent; }
+.fl-lock.is-passed .fl-n { background: var(--ok); color: #fff; border-color: transparent; }
+.fl-lock h3 { margin: 5px 0 6px; font-size: 14px; font-weight: 600; }
+.fl-lock.is-running, .fl-lock.is-caught, .fl-lock.is-passed { color: var(--ink); }
+.fl-diff { display: grid; gap: 3px; margin-bottom: 8px; }
+.fl-bytes { display: grid; grid-template-columns: 28px repeat(32, minmax(0, 1fr)); gap: 1.5px; margin: 0; }
+.fl-bytes small { font-family: var(--mono); font-size: 10.5px; line-height: 16px; color: var(--ink-3); }
+.fl-bytes i { height: 16px; border-radius: 2px; background: #e4e6f0; color: transparent; font-style: normal; font-family: var(--mono); font-size: 8.5px; line-height: 16px; text-align: center; overflow: hidden; animation: fl-byte 0.35s var(--ease) both; }
+.fl-bytes.is-was i.x { background: var(--cobalt); color: rgba(255, 255, 255, 0.85); }
+.fl-bytes.is-now i.x { background: var(--no); color: rgba(255, 255, 255, 0.9); }
+@keyframes fl-byte { from { opacity: 0; transform: translateY(-5px); } }
+.fl-why { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 4px 0 2px; font-size: 13.5px; color: var(--ink-2); }
+.fl-why b { padding: 3px 9px; border: 2px solid var(--no); border-radius: 5px; color: var(--no); font-family: var(--mono); font-size: 13px; }
+.fl-why span { flex: 1 1 260px; }
+.fl-call { margin: 2px 0 0; font-family: var(--mono); font-size: 11.5px; color: var(--ink-3); }
+.fl-wall { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 20px; align-items: center; margin-top: 6px; padding: 18px; border-radius: 8px; background: var(--paper); border: 1px solid var(--rule); }
+.fl-wall .seal { width: 100%; margin: 0; }
+.fl-wall h3 { margin: 0 0 6px; font-family: var(--px); font-weight: 500; font-size: 24px; line-height: 1.1; }
+.fl-wall p { margin: 0; font-size: 13.5px; color: var(--ink-2); }
+.fl-wall .fl-share { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 12px; color: var(--ink); }
+@media (max-width: 600px) { .fl-wall { grid-template-columns: 1fr; } .fl-wall .seal { width: 180px; margin: 0 auto; } .fl-bytes i { color: transparent !important; } }
