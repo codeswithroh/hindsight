@@ -1,7 +1,8 @@
 // npm run test:packages
 // Packs both npm packages, installs them in an empty folder like a stranger
 // would, and uses them: the SDK's types, the command, and the MCP server.
-// Reads testnet and mainnet; sends nothing.
+// Reads testnet and mainnet; sends nothing. With --published it tests the
+// packages on npm instead: npx tsx tools/smoke-packages.ts --published
 
 import { strict as assert } from "node:assert";
 import { execFileSync } from "node:child_process";
@@ -15,12 +16,13 @@ const dir = mkdtempSync(join(tmpdir(), "hindsight-smoke-"));
 const env = { ...process.env, HINDSIGHT_HOME: join(dir, "home") };
 const run = (cmd: string, ...args: string[]) => execFileSync(cmd, args, { cwd: dir, env, encoding: "utf8", stdio: ["ignore", "pipe", "inherit"] });
 try {
+  const published = process.argv.includes("--published");
   const packed = ["hindsight-stellar", "hindsight-stellar-mcp"].map((p) =>
-    join(dir, run("npm", "pack", resolve("packages", p), "--silent").trim().split("\n").at(-1)!),
+    published ? `${p}@latest` : join(dir, run("npm", "pack", resolve("packages", p), "--silent").trim().split("\n").at(-1)!),
   );
   writeFileSync(join(dir, "package.json"), '{"private":true,"type":"module"}');
   run("npm", "install", "--silent", "--no-audit", "--no-fund", ...packed);
-  console.log("• installed from tarballs");
+  console.log(`• installed from ${published ? "npm" : "tarballs"}`);
 
   writeFileSync(
     join(dir, "use.ts"),

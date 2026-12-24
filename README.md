@@ -54,13 +54,18 @@ claude mcp add --transport http hindsight https://hindsight-tawny.vercel.app/api
 Or on your own machine, with wallets only you hold:
 
 ```bash
-npm install && npm run build:packages
-claude mcp add hindsight -- node "$PWD/packages/hindsight-stellar-mcp/dist/index.js"
+claude mcp add hindsight -- npx -y hindsight-stellar-mcp
 ```
 
 ### From your code
 
-`packages/hindsight-stellar` is the same proof builder as a typed library and a `hindsight` command. `npm run test:packages` packs both packages, installs them in an empty folder and uses them there.
+[`hindsight-stellar`](https://www.npmjs.com/package/hindsight-stellar) is the same proof builder as a typed library and a command. Prove any mainnet payment without cloning anything:
+
+```bash
+npx hindsight-stellar prove 3be4feae4ef9eecffbe7a10a3368a23df1074bedb6b57851fe625dabec2a16ff
+```
+
+Both packages are built from `packages/`. `npm run test:packages` packs both packages, installs them in an empty folder and uses them there.
 
 ```ts
 import { proveTransaction, testWallet, transactionFacts } from "hindsight-stellar";
