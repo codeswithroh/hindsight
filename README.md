@@ -18,9 +18,16 @@ Three contracts use the registry, each for a problem that has cost Stellar users
 | **A forgotten memo** | A payment without its memo can't be matched to anyone. People have been [posting](https://www.reddit.com/r/Stellar/comments/7fei7r) [about](https://www.reddit.com/r/Stellar/comments/k0ejx6) [it](https://www.reddit.com/r/Stellar/comments/x2vcsq) for years. | **Checkout** settles invoices from any wallet or exchange by memo. If the memo is missing, the sender signs once and `rescue` settles the invoice from the payment's proof. |
 | **A payment that was promised** | Refunds and off-ramp payouts happen outside any contract, so nothing can hold the sender to them. | **Pledge** locks a bond behind a promise. Prove the payment on time and the bond comes back; miss the deadline and the other side takes it. |
 
-## Try it
+## Who it is for
 
-Watch the [two-minute demo](https://www.youtube.com/watch?v=M7d2Py-EkxE).
+- **Soroban developers** whose contract has to act on a payment made outside it: a deposit, an off-ramp payout, a refund.
+- **Merchants and apps** that take payments from any wallet or exchange and need to match each one to an order.
+- **Lending protocols** that want a second price to check their oracle against.
+- **AI agents** that bill for work, or need to know they were paid before they start.
+
+## How to run
+
+Watch the [two-minute demo](https://www.youtube.com/watch?v=M7d2Py-EkxE) (it was recorded before prices, promises and rescues were added).
 
 Live: **https://hindsight-tawny.vercel.app** (the app is at [/app](https://hindsight-tawny.vercel.app/app)). Or run it yourself:
 
