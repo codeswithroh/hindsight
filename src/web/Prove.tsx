@@ -198,7 +198,7 @@ function Certificate(props: { network: NetworkName; hash?: string; steps: Step[]
   const of = (p: Step["phase"]) => steps.filter((s) => s.phase === p);
   const last = (p: Step["phase"]) => of(p).at(-1);
   const find = last("find");
-  const votes = last("votes");
+  const votes = of("votes").filter((s) => s.data).at(-1);
   const set = last("set");
   const stage = last("stage");
   const certified = last("certified");

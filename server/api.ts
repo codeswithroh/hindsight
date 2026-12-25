@@ -9,7 +9,7 @@ import { createMcpHandler } from "@modelcontextprotocol/server";
 import { Keypair, StrKey } from "@stellar/stellar-sdk";
 import { waitUntil } from "@vercel/functions";
 import { allActivity, byDay } from "../src/core/activity.ts";
-import { archivedLedger, deployment, exclusive, findTx, freshWallet, latestLedger, read, recentPayment, testWallet, type WalletName } from "../src/core/chain.ts";
+import { archivedLedger, deployment, exclusive, findTx, freshWallet, latestLedger, read, recentPayment, testWallet, withRelayer, type WalletName } from "../src/core/chain.ts";
 import {
   findPayment,
   fromStroops,
@@ -189,9 +189,8 @@ export async function handle(req: IncomingMessage, res: ServerResponse): Promise
       return run(res, async (step) => {
         const found = await findTx(NETWORKS[net], hash);
         await waitForArchive(net, found.ledger, step);
-        const signer = await testWallet("relayer");
-        if (b.call) return exclusive(() => proveCall(net, hash, signer, { submit: true, onStep: step }));
-        return exclusive(() => proveTransaction(net, hash, signer, { submit: true, onStep: step }));
+        const prove = b.call ? proveCall : proveTransaction;
+        return withRelayer<unknown>((signer) => prove(net, hash, signer, { submit: true, onStep: step }));
       });
     }
 
@@ -251,8 +250,7 @@ export async function handle(req: IncomingMessage, res: ServerResponse): Promise
         if (invoice.paid) return { result: await getReceipt(id) };
         const found = await findTx(NETWORKS[invoice.network], hash);
         await waitForArchive(invoice.network, found.ledger, step);
-        const signer = await testWallet("relayer");
-        return exclusive(() => rescueInvoice(id, hash, payer, signer, step));
+        return withRelayer((signer) => rescueInvoice(id, hash, payer, signer, step));
       });
     }
 
@@ -269,8 +267,7 @@ export async function handle(req: IncomingMessage, res: ServerResponse): Promise
         if (!hash) throw new Error("no payment with this invoice's memo has reached its account yet");
         const found = await findTx(NETWORKS[invoice.network], hash);
         await waitForArchive(invoice.network, found.ledger, step);
-        const signer = await testWallet("relayer");
-        return exclusive(() => settleInvoice(id, hash, signer, step));
+        return withRelayer((signer) => settleInvoice(id, hash, signer, step));
       });
     }
 
@@ -370,8 +367,7 @@ export async function handle(req: IncomingMessage, res: ServerResponse): Promise
         const hash = await findPayment(p);
         if (!hash) throw new Error("no payment with this promise's memo has landed yet");
         await waitForArchive(p.network, (await findTx(NETWORKS[p.network], hash)).ledger, step);
-        const signer = await testWallet("relayer");
-        const sent = await exclusive(() => keepPromise(id, hash, signer, step));
+        const sent = await withRelayer((signer) => keepPromise(id, hash, signer, step));
         return { promise: promiseView(sent.result), tx: sent.hash };
       });
     }

@@ -162,7 +162,7 @@ async function certifyFromLater(net: NetworkName, seq: number, signer: Keypair, 
       if (e instanceof TooFewVotes) continue;
       throw e;
     }
-    log(onStep, `The archive kept too few votes for ledger ${seq} (${why.message}). Certifying ledger ${later} and walking back.`, undefined, "votes");
+    log(onStep, `The archive kept too few votes for ledger ${seq} (${why.message}). Certifying ledger ${later} and walking back.`);
     const from = await certifyLedger(net, later, signer, onStep);
     const headers: Buffer[] = [];
     for (let s = later; s >= seq; s--) headers.push(Buffer.from(findHeader(await archiveFile(n, "ledger", checkpointOf(s)), s).header));

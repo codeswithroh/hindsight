@@ -561,3 +561,7 @@ kbd { display: inline-flex; align-items: center; gap: 2px; font-family: var(--mo
 .fl-wall p { margin: 0; font-size: 13.5px; color: var(--ink-2); }
 .fl-wall .fl-share { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 12px; color: var(--ink); }
 @media (max-width: 600px) { .fl-wall { grid-template-columns: 1fr; } .fl-wall .seal { width: 180px; margin: 0 auto; } .fl-bytes i { color: transparent !important; } }
+
+.mishap { min-height: 100vh; display: grid; place-content: center; justify-items: start; gap: 12px; padding: 24px; }
+.mishap h1 { margin: 0; font-family: var(--px); font-size: 40px; font-weight: 500; }
+.mishap p { margin: 0; max-width: 40em; }

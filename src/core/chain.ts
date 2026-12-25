@@ -182,18 +182,33 @@ export async function send<T>(net: Target, name: string, signer: Keypair, args: 
 }
 
 /**
- * One relayer key sends every transaction from this process, and staging
- * keys its state by that key, so chain writes run one at a time. Wait for
- * the archive outside this lock.
+ * An account sends one transaction at a time, and staging keys its state by
+ * the sender, so each relayer's chain writes run one by one. A hosted server
+ * has several relayers, so visitors don't wait for each other. Wait for the
+ * archive outside these locks.
  */
-let chainLock: Promise<unknown> = Promise.resolve();
-export function exclusive<T>(work: () => Promise<T>): Promise<T> {
-  const run = chainLock.then(work, work);
-  chainLock = run.catch(() => {});
+const locks = new Map<WalletName, Promise<unknown>>();
+const waiting = new Map<WalletName, number>();
+const queued = (name: WalletName) => waiting.get(name) ?? 0;
+
+function oneAtATime<T>(name: WalletName, work: () => Promise<T>): Promise<T> {
+  waiting.set(name, queued(name) + 1);
+  const before = locks.get(name) ?? Promise.resolve();
+  const run = before.then(work, work).finally(() => waiting.set(name, queued(name) - 1));
+  locks.set(name, run.catch(() => {}));
   return run;
 }
 
-export type WalletName = "relayer" | "merchant" | "customer" | `worker${number}`;
+export const exclusive = <T>(work: () => Promise<T>): Promise<T> => oneAtATime("relayer", work);
+
+const RELAYERS: WalletName[] = process.env.VERCEL ? ["relayer", "relayer2", "relayer3", "relayer4"] : ["relayer"];
+
+export function withRelayer<T>(work: (signer: Keypair) => Promise<T>): Promise<T> {
+  const name = RELAYERS.reduce((best, next) => (queued(next) < queued(best) ? next : best));
+  return oneAtATime(name, async () => work(await testWallet(name)));
+}
+
+export type WalletName = "relayer" | "merchant" | "customer" | `relayer${number}` | `worker${number}`;
 
 /**
  * Throwaway testnet accounts, made and funded by Friendbot on first use and
