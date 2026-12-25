@@ -466,7 +466,7 @@ function Flight({ ready }: { ready: boolean }) {
               oracle, no indexer, no server to trust.
             </motion.p>
             <motion.div className="lp-actions" initial={{ opacity: 0, y: 14 }} animate={ready ? { opacity: 1, y: 0 } : {}} transition={{ delay: 1.3, duration: 0.9, ease: EASE }}>
-              <A className="btn btn-light btn-lg" href="/app/prove">Prove a transaction</A>
+              <A className="btn btn-light btn-lg" href="/app/prove?fresh=1" title="Picks a mainnet payment from minutes ago and proves it now">Prove a live payment</A>
               <Jump className="btn btn-dark btn-lg" to="fool">Try to fool it</Jump>
             </motion.div>
           </div>
@@ -485,7 +485,7 @@ function Flight({ ready }: { ready: boolean }) {
               <p>{ch.body}</p>
               {i === 2 && (
                 <div className="lp-actions">
-                  <A className="btn btn-light btn-lg" href="/app/prove">Prove a transaction</A>
+                  <A className="btn btn-light btn-lg" href="/app/prove?fresh=1" title="Picks a mainnet payment from minutes ago and proves it now">Prove a live payment</A>
                   <Jump className="btn btn-dark btn-lg" to="intro">See how it works</Jump>
                 </div>
               )}
@@ -1193,7 +1193,7 @@ function Closing() {
         <h2 className="px"><Chars text="Paste a transaction. Watch a contract check it." /></h2>
         <p>Any hash from mainnet or testnet. About a minute once its ledger is in the history archive.</p>
         <div className="lp-actions center">
-          <A className="btn btn-light btn-lg" href="/app/prove">Prove a transaction</A>
+          <A className="btn btn-light btn-lg" href="/app/prove?fresh=1" title="Picks a mainnet payment from minutes ago and proves it now">Prove a live payment</A>
           <A className="btn btn-dark btn-lg" href="/app">Open the dashboard</A>
         </div>
       </Rise>

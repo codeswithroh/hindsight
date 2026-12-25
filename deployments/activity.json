@@ -1,0 +1,2028 @@
+[
+ {
+  "source": "testnet",
+  "at": "2026-12-22T14:23:52Z",
+  "tx": "37ef431481f2adf07882b5dbc3df9c7d2bd8a2a1f27dfdb1d4ea5a7bff83adac",
+  "kind": "certified",
+  "ledger": 6385022
+ },
+ {
+  "source": "testnet",
+  "at": "2026-12-22T14:24:32Z",
+  "tx": "5a24741262f2c07a90fd4ab3b8b3ac8bbb35cf9cea902a57b9ebd8fd4152eb96",
+  "kind": "batch"
+ },
+ {
+  "source": "testnet",
+  "at": "2026-12-22T14:24:37Z",
+  "tx": "90af544b11f493bc6e26fefbfad0a3a7423225cbe9a4807ae1180ff2af1959a5",
+  "kind": "certified",
+  "ledger": 6385019
+ },
+ {
+  "source": "testnet",
+  "at": "2026-12-22T14:24:57Z",
+  "tx": "4c6b339f055e092803a12ca63eb0104c7bb5ad164625cff0b1de764f43ae2521",
+  "kind": "batch"
+ },
+ {
+  "source": "testnet",
+  "at": "2026-12-22T14:25:02Z",
+  "tx": "4843f03c099d202cd84a72d0801b75e7324f4f7d25dbd09bc6c5db7a2921be3c",
+  "kind": "certified",
+  "ledger": 6385011
+ },
+ {
+  "source": "testnet",
+  "at": "2026-12-22T14:25:22Z",
+  "tx": "23a7693613518c65ad1c5df29b85a8605728645f7af40ee36fe3cbf3ddc60a4c",
+  "kind": "batch"
+ },
+ {
+  "source": "testnet",
+  "at": "2026-12-22T14:25:27Z",
+  "tx": "b0e5495a1ee263a3c1f974d2a514af400a4ea081676cc3ca037dbbac42c2d924",
+  "kind": "certified",
+  "ledger": 6385003
+ },
+ {
+  "source": "testnet",
+  "at": "2026-12-22T14:25:47Z",
+  "tx": "ee0b3308f2fad3b3a458ebc5ca886b62d684bf5fd5dda20f161b32eb743ab10b",
+  "kind": "batch"
+ },
+ {
+  "source": "testnet",
+  "at": "2026-12-22T14:25:57Z",
+  "tx": "8f63c95074b7a26a9475c7cece53db4902ffa5e427fa039b12ab01e86d83817d",
+  "kind": "certified",
+  "ledger": 6384995
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-22T14:27:07Z",
+  "tx": "838703a6450e6341c4b6c1a7948f4e3de726271c7431bf43d4d0c5e0767d4dcb",
+  "kind": "certified",
+  "ledger": 66131518
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-22T14:27:27Z",
+  "tx": "52a427b70f50329ac1c5a06046deb3c92cadbbafe35821e00cbbf1738535e238",
+  "kind": "batch"
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-22T14:27:32Z",
+  "tx": "97486eac357d86c4e8f92308a2a0b5a9c547301772c60952b037745a26d178fa",
+  "kind": "certified",
+  "ledger": 66131515
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-22T14:27:52Z",
+  "tx": "70f115a76b03a6943d5463b6b0c0e79bbe2eeb74b427086bace49c82985e211b",
+  "kind": "batch"
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-22T14:27:57Z",
+  "tx": "e8ca0807b0c20a96eae7ee3cba2b07ae5e69b75ef795895a2cb19004cfe29a93",
+  "kind": "certified",
+  "ledger": 66131507
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-22T14:28:17Z",
+  "tx": "0ef9fed56a1c0c45685eddc1ea95750b32cda39715f0be1de03a41ac4a51d3f7",
+  "kind": "batch"
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-22T14:28:22Z",
+  "tx": "4fe0b33f96454d0ea83483ff744c9b58661d999c1e2da17231af75577ca859b1",
+  "kind": "certified",
+  "ledger": 66131499
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-22T14:28:42Z",
+  "tx": "4f1a9dfcdc9e90ccd55a8397d958b480641044bc55abedb9f8cc3897520b3a75",
+  "kind": "batch"
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-22T14:28:47Z",
+  "tx": "8bfa4876d327140f5b20f63574521587c935b51ac515c2ff66aeb129926b7348",
+  "kind": "certified",
+  "ledger": 66131491
+ },
+ {
+  "source": "testnet",
+  "at": "2026-12-22T14:34:47Z",
+  "tx": "bc7475ca79cf45e61c5888604d936a77ab21dc90a358570ea6f4b64345d58846",
+  "kind": "certified",
+  "ledger": 6385232
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-22T14:35:37Z",
+  "tx": "4c6fdfc11494a940d936c3ac382fc327cdf0a5d85e103705a2ec75de2a68908f",
+  "kind": "certified",
+  "ledger": 66131411
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-22T17:12:52Z",
+  "tx": "250b9ad335be2a828b62bc855ed319601adb75a9c74fad708ba12d4e88ffd753",
+  "kind": "certified",
+  "ledger": 66133457
+ },
+ {
+  "source": "testnet",
+  "at": "2026-12-22T17:14:32Z",
+  "tx": "a47136ef8adaf998f756a822844982242b6898930be58570985e1a527890cc5d",
+  "kind": "certified",
+  "ledger": 6387178
+ },
+ {
+  "source": "testnet",
+  "at": "2026-12-23T18:45:18Z",
+  "tx": "94349582e582d281421e63941e6b4d05f8f74001ffcf9dad9ca27336d27913c0",
+  "kind": "certified",
+  "ledger": 6405524
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T18:48:48Z",
+  "tx": "c5a8a5d50a6afe6e353ec5617adde70b5a988d39d44ee8961e7469529317edc2",
+  "kind": "certified",
+  "ledger": 66151930
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T18:51:23Z",
+  "tx": "93e0d91ea7163d01e7e869340089f590da87b175c1c3d0b0fa004a968d6952fa",
+  "kind": "certified",
+  "ledger": 66151927
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T19:16:18Z",
+  "tx": "46c80e00f423e87f98a24e99cf97a2fe7237c75bde2cf7517922d6b63f44b99c",
+  "kind": "certified",
+  "ledger": 66152382
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T19:16:23Z",
+  "tx": "57456e6b66abb820249bd2a6b8949b1f4b1034d21d3254021f19db906158c8d2",
+  "kind": "certified",
+  "ledger": 66152381
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T19:16:28Z",
+  "tx": "e7ac5cc8031ade96594d334ae1ed5e3267d82b689c9827d765e4b7eb4f283fd0",
+  "kind": "certified",
+  "ledger": 66152380
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T19:16:33Z",
+  "tx": "e28c8d9d6fee75d7e74f143c2e3dc5d2aa1977132b73e7a3507ca08b87038a40",
+  "kind": "certified",
+  "ledger": 66152379
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T19:16:38Z",
+  "tx": "173e0488032e8285a798a27a799cb616e3682963302c910d21a0e72960cf9f05",
+  "kind": "certified",
+  "ledger": 66152378
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T19:16:43Z",
+  "tx": "2e845a06d34f4d224d5da28c2b9a35fb732c55bb72314ac34580cebf45139760",
+  "kind": "certified",
+  "ledger": 66152377
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T19:16:48Z",
+  "tx": "a368046baac935177b68117d610fd8c0a0108d291afdf740a83e5f3bcb69fa2a",
+  "kind": "certified",
+  "ledger": 66152376
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T19:16:53Z",
+  "tx": "b1caec3f1c6f135eeee790d90d7660749c95f50506018bd17ef63d1442fc2ac0",
+  "kind": "certified",
+  "ledger": 66152375
+ },
+ {
+  "source": "checkout",
+  "at": "2026-12-23T19:19:38Z",
+  "tx": "311ce67c3833efabbef9cfb414d67d079d833203d0a07f5312fda99e43ac1dfe",
+  "kind": "opened",
+  "id": 1,
+  "memo": "817813007"
+ },
+ {
+  "source": "pledge",
+  "at": "2026-12-23T19:19:48Z",
+  "tx": "49441eae8890b5203396f96b41414fe606f3a3ed5abbba7baef13b25d5470c9b",
+  "kind": "promised",
+  "id": 1
+ },
+ {
+  "source": "pledge",
+  "at": "2026-12-23T19:19:58Z",
+  "tx": "f7fcffaf47890294b88c4cf400ff4d5b66fda7abe75facf89ea1b14c8e4ad49b",
+  "kind": "promised",
+  "id": 2
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T19:21:53Z",
+  "tx": "e21d90e5a6df5307348f7fa14b9d32456bf75c49ef746c45c3d00bb56dac85c9",
+  "kind": "certified",
+  "ledger": 66152445
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T19:22:28Z",
+  "tx": "8942a4661749b7d3c92bd1d911f0724f62ab97aa721b020a124765660467bae3",
+  "kind": "certified",
+  "ledger": 66152425
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T19:22:28Z",
+  "tx": "73a85f7ed0c5337047c8727f948acb751e3cf1593a86b11c8b3c9588482797a1",
+  "kind": "certified",
+  "ledger": 66152424
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T19:22:28Z",
+  "tx": "f8e955f29d8c1dc514ec63ff9849ab1851b5bf2fa8543c2ea754d1cebf491570",
+  "kind": "certified",
+  "ledger": 66152422
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T19:22:28Z",
+  "tx": "4bd265020db207a8223d3e1b7bd723bd8d59ddecc8b4ef5b94e663d678fa6a5a",
+  "kind": "certified",
+  "ledger": 66152426
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T19:22:28Z",
+  "tx": "4d154e121df9542289d19816644306099f45f36e822bfe278594a76c9bfe3457",
+  "kind": "certified",
+  "ledger": 66152423
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T19:22:28Z",
+  "tx": "464520262a2d65584b2231338cabc742d5588bb816e22b72f76b9719844e86a4",
+  "kind": "certified",
+  "ledger": 66152427
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T19:22:33Z",
+  "tx": "6909b97e019ae2178c7f0d54e93928ce8d88204a0e9f4061b8d27581b7886c0e",
+  "kind": "certified",
+  "ledger": 66152429
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T19:22:33Z",
+  "tx": "968ed7069a082e85ffb28490d1d77078c16237d335bc0214c41bdf0ee9fb2d34",
+  "kind": "certified",
+  "ledger": 66152428
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T19:22:33Z",
+  "tx": "4b10ae356f18cd7984f2c9024bf435678ee7cb052ef91e9a1cb9870ea827cbb5",
+  "kind": "certified",
+  "ledger": 66152432
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T19:22:33Z",
+  "tx": "257542b1c536a8ba21c43bad15cc2a41847a00988f68279cbd7e05eff6ea551d",
+  "kind": "certified",
+  "ledger": 66152430
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T19:22:33Z",
+  "tx": "06029a67dd8b9803bdc474695fdcb6aa514fa84f5ffddcb009ce99a2a40fac91",
+  "kind": "certified",
+  "ledger": 66152433
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T19:22:33Z",
+  "tx": "10ea751bed8c0848bb20980a4f867c8bfb1219148203e628bc019a7c7d18a57c",
+  "kind": "certified",
+  "ledger": 66152431
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T19:22:38Z",
+  "tx": "4eaa843c41a924d2ced902ee7bfa9837d4ea879d418870a39651c6295b842d1e",
+  "kind": "certified",
+  "ledger": 66152436
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T19:22:38Z",
+  "tx": "30370f01f46aa111148621083d99d12a6fcb234abdbe7e6343419ffe7336390e",
+  "kind": "certified",
+  "ledger": 66152439
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T19:22:38Z",
+  "tx": "9b9ba4a0a7f056ec27eef1ddad327ed2f9a2e67aa9cc005bba9423746c13aaa4",
+  "kind": "certified",
+  "ledger": 66152438
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T19:22:38Z",
+  "tx": "e071f6cbb516a8a44d9d237e181e34d8503e8435ff98e223206c44d1b0ddb80d",
+  "kind": "certified",
+  "ledger": 66152434
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T19:22:38Z",
+  "tx": "949771c4564eb593e8b5958b2759620b4ca1b23868bb0cbb3307317ca0a58573",
+  "kind": "certified",
+  "ledger": 66152437
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T19:22:38Z",
+  "tx": "1751ece736f6c244d9f1aec9c6bd06c05c8853abc475e1011cf749aa0afd9631",
+  "kind": "certified",
+  "ledger": 66152435
+ },
+ {
+  "source": "testnet",
+  "at": "2026-12-23T19:22:38Z",
+  "tx": "daec90f8b05fe0dc0a3c593b426bd561d749e77c77445a3896aca64532aa063e",
+  "kind": "certified",
+  "ledger": 6405985
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T19:22:43Z",
+  "tx": "724675bcfd3aec724beaa596123a725a8d08b8fb9419ad76ea20900a0c1156e8",
+  "kind": "certified",
+  "ledger": 66152441
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T19:22:43Z",
+  "tx": "44697c46a37661f92a728609ad181a45fbe2a8847a017f8f1dad5668a97324f6",
+  "kind": "certified",
+  "ledger": 66152444
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T19:22:43Z",
+  "tx": "eb26d287c8ef94e83e6a69fa6638e6f00e11e11661fa4b8725f7da07748db77f",
+  "kind": "certified",
+  "ledger": 66152440
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T19:22:43Z",
+  "tx": "0d724a25ad9f7327d43866fa422f38f11d17a712129a6cfd27afe6bb7be69ec6",
+  "kind": "certified",
+  "ledger": 66152442
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T19:22:43Z",
+  "tx": "97159b021286f0ae73bc95f3e5d5f7c02b3ad71e1532d0bbc843598ed2d70c2c",
+  "kind": "certified",
+  "ledger": 66152443
+ },
+ {
+  "source": "checkout",
+  "at": "2026-12-23T19:22:48Z",
+  "tx": "0bd5cba733d04187123d4c22f96574b7b836115c0d1ca3f75eea9615f821250f",
+  "kind": "paid",
+  "id": 1,
+  "payment": "47a69edff740bd21cc539c2fde6f441ab1a47010d8a7a0bd0218711f8b44511f",
+  "amount": "7.5"
+ },
+ {
+  "source": "testnet",
+  "at": "2026-12-23T19:23:13Z",
+  "tx": "e0835ed2615cb87dfac6ceb52de1abcc41543582d4cc4388fe8044af1bc8c84d",
+  "kind": "certified",
+  "ledger": 6405987
+ },
+ {
+  "source": "pledge",
+  "at": "2026-12-23T19:23:18Z",
+  "tx": "3c15dd50d046827b3afa34cb2dfb0dd738033c24ff6164ccbe8e90a956f2f7e5",
+  "kind": "kept",
+  "id": 1
+ },
+ {
+  "source": "tape",
+  "at": "2026-12-23T19:23:28Z",
+  "tx": "15db7d2aac00d4843b324e029824c461120a8cde8aa78c4bfdfba4274023ab60",
+  "kind": "priced",
+  "id": 4,
+  "ledger": 66152445,
+  "price": "11461132522602"
+ },
+ {
+  "source": "checkout",
+  "at": "2026-12-23T19:27:48Z",
+  "tx": "dfa34640c388ec3f2296a2b8627d0333b42ecb3df839d40d4385ab5dbbdeca41",
+  "kind": "opened",
+  "id": 2,
+  "memo": "335379912"
+ },
+ {
+  "source": "checkout",
+  "at": "2026-12-23T19:29:33Z",
+  "tx": "88cd3a6008049c5bcec7ef61f1c8d4e0febbea588d18097d48661fbdd3067c3a",
+  "kind": "opened",
+  "id": 3,
+  "memo": "472334813"
+ },
+ {
+  "source": "pledge",
+  "at": "2026-12-23T19:30:18Z",
+  "tx": "f2a270bcceccf13d6c017c166e1615ea1468177ab2068b571ceec3d761804c0d",
+  "kind": "promised",
+  "id": 3
+ },
+ {
+  "source": "testnet",
+  "at": "2026-12-23T19:33:23Z",
+  "tx": "be38e04dd8acb39ca0ff43ed673ec8403bb3dbf42ea915a7cf145937c141ea0c",
+  "kind": "certified",
+  "ledger": 6406115
+ },
+ {
+  "source": "pledge",
+  "at": "2026-12-23T19:33:28Z",
+  "tx": "9ac7aae18c3006c4d88ee76088b97b98b00365c9083e3a67f75a1513d6a520f5",
+  "kind": "kept",
+  "id": 3
+ },
+ {
+  "source": "testnet",
+  "at": "2026-12-23T19:33:33Z",
+  "tx": "20c8f1da5d40d63ef1b9c046c7cf1247f1726e7ef6381cc908e4af4c3a486edf",
+  "kind": "certified",
+  "ledger": 6406107
+ },
+ {
+  "source": "testnet",
+  "at": "2026-12-23T19:33:38Z",
+  "tx": "10dd30b95ac236089122494e65f805e06a528d80dd11362e7c07daea5291d18d",
+  "kind": "certified",
+  "ledger": 6406083
+ },
+ {
+  "source": "checkout",
+  "at": "2026-12-23T19:33:38Z",
+  "tx": "c661b0da19777c906e057041100017a6904e3d3756e74369c489fb9a495b7931",
+  "kind": "paid",
+  "id": 3,
+  "payment": "ace4e6f12c0d9b55e8cdb1b789d0c228acf56291e548b8f62ed7bce6d59c4554",
+  "amount": "12.5"
+ },
+ {
+  "source": "checkout",
+  "at": "2026-12-23T19:33:43Z",
+  "tx": "164ac70017887b87e835c53d5258fbf4a53b1d320e13e4b921f3c2dff4163c0e",
+  "kind": "paid",
+  "id": 2,
+  "payment": "c3d12d42f37d879f5d90dbf2290cbc037bcb1efb88e9e7e2407d8c43f537f8ae",
+  "amount": "12.5"
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T19:34:13Z",
+  "tx": "a24b07c41dfeddb78d8c2860a5cc6b7afd75cf89a20537a4c73bd1e9ccc93b2c",
+  "kind": "certified",
+  "ledger": 66152275
+ },
+ {
+  "source": "pledge",
+  "at": "2026-12-23T19:37:03Z",
+  "tx": "76ad7daa9aaf332bb5d383eab6e70d22816d1d6ce5442a2f4ca3537c08469e6b",
+  "kind": "broken",
+  "id": 2
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:10:28Z",
+  "tx": "a81eb583613290f94b0e53a5d0d24562e5db8c32d38697997ffd8b8eaa34cf86",
+  "kind": "certified",
+  "ledger": 66152989
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:11:28Z",
+  "tx": "a99a59c49d9a47535a4c779f611cd2fba3b7d52510ffe014cc1ec4b6b5bcf935",
+  "kind": "certified",
+  "ledger": 66152966
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:11:28Z",
+  "tx": "2f5db02b1661c671de41c18185c6a83a1a3649ea81b5ecde206c97f48871e208",
+  "kind": "certified",
+  "ledger": 66152970
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:11:28Z",
+  "tx": "3884efa12ebd205fcb1c38cfb8b9bef20f1a589940cde0eb1a545364108effc7",
+  "kind": "certified",
+  "ledger": 66152969
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:11:28Z",
+  "tx": "0f31e138fc2daed2ad7f6b29f1c6890b820b00ac74116387927f0773573f06a4",
+  "kind": "certified",
+  "ledger": 66152967
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:11:28Z",
+  "tx": "3aa35a103d9f6712184f99f492f418f71133ede675a80b0bb9f932a6cf1993d1",
+  "kind": "certified",
+  "ledger": 66152968
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:11:28Z",
+  "tx": "fe4cb20a912bd890d45663e3312655ffd94ab8da492cd0ed2e4f1c52ba9ff3b4",
+  "kind": "certified",
+  "ledger": 66152971
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:11:38Z",
+  "tx": "a4ddda3b9f40f35c975bc01f863ca919ac56c319cacf03b263ec101159f4be96",
+  "kind": "certified",
+  "ledger": 66152973
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:11:38Z",
+  "tx": "ebf953faba97328b67850fd32c039f4afe0fcee301b91fb23cdfdea15af37516",
+  "kind": "certified",
+  "ledger": 66152972
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:11:38Z",
+  "tx": "1e1b4c6d43df18f42e422789ac8818355531984e29f61b3480bec3c93650ac2c",
+  "kind": "certified",
+  "ledger": 66152975
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:11:38Z",
+  "tx": "3682772bd5497b5be7293afff88efccac04ed432b5c5cd57724b5eaf83c106e4",
+  "kind": "certified",
+  "ledger": 66152974
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:11:38Z",
+  "tx": "c5a5eb9a84d1fa3a74129ac6e0b9ef4a13a240592ced04c54b9f9583f44825bf",
+  "kind": "certified",
+  "ledger": 66152977
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:11:38Z",
+  "tx": "98b8f8b99cea6650ca2df064f234447ffe7891da4490d7173d39ccfbac8cbb0c",
+  "kind": "certified",
+  "ledger": 66152976
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:12:28Z",
+  "tx": "f771ee41551a816a68f45417e89f5037ccd5f30a755781694e2689c22fdc2c8e",
+  "kind": "certified",
+  "ledger": 66152982
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:12:28Z",
+  "tx": "e8cebf7f5307f934ee42d93551ab1b9618a9639a73500fca36d073762b34dd55",
+  "kind": "certified",
+  "ledger": 66152978
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:12:28Z",
+  "tx": "022742e94fe9ec3b4d79f3d7bcc40cab8dc39e98b35a84d2d5f51df0e5741ecb",
+  "kind": "certified",
+  "ledger": 66152980
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:12:28Z",
+  "tx": "ff408f36adfef6af28e8e3e9fdac3d1d11f39fe01c76930fffc1bf1f2a5bcca3",
+  "kind": "certified",
+  "ledger": 66152983
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:12:28Z",
+  "tx": "0fccd88c66e1f4000c88e3a099dd2e6bbe23410a8c123a3ef204adde900d0981",
+  "kind": "certified",
+  "ledger": 66152981
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:12:28Z",
+  "tx": "366af15761163327b8b6ab14db81b0f1cb002df68cabbaf393495f44c8638d16",
+  "kind": "certified",
+  "ledger": 66152979
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:12:33Z",
+  "tx": "63c307be6bf4bca020c0bb93b3787d4ab101cda42f45f20b59424c8ff9231642",
+  "kind": "certified",
+  "ledger": 66152988
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:12:33Z",
+  "tx": "3e01c2f8495fa1f580742493b925aba790106003d9207cd4e39bd6c8bdd78695",
+  "kind": "certified",
+  "ledger": 66152985
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:12:33Z",
+  "tx": "77daa24b77d5c3a618ff4cba041fb9ca51ea96224cfc8e5a13cd5b88cdba81da",
+  "kind": "certified",
+  "ledger": 66152986
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:12:33Z",
+  "tx": "42da6338173f0676ff738f0e1f3b881d25b774a0fb09bdbd0550c144e303ad33",
+  "kind": "certified",
+  "ledger": 66152987
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:12:33Z",
+  "tx": "470ac0897ecc9d6f7fa12e8ae6184bbf6162f2038b02849a777a0a72ce17bb95",
+  "kind": "certified",
+  "ledger": 66152984
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:15:43Z",
+  "tx": "1bfbe9638cd6ae27b8d2869ab6db813ba1727b85baa95f70053a8935ca6440e3",
+  "kind": "certified",
+  "ledger": 66153078
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:16:18Z",
+  "tx": "819728fdb6472ae489c4fc752cdcb326adf536982e0d79a8e6b8a09240cbe882",
+  "kind": "certified",
+  "ledger": 66153056
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:16:18Z",
+  "tx": "9a7c575cbd251f1851b04684e3a9351a6a3dcb6bbe4fc25f1ea69027908ec15a",
+  "kind": "certified",
+  "ledger": 66153060
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:16:18Z",
+  "tx": "fb5373b35e489630d522756f1a69d1c1e8d6b9a88a395583ef590d5e65a96af6",
+  "kind": "certified",
+  "ledger": 66153057
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:16:18Z",
+  "tx": "34b6f73346c78e13154c7828f130f7ff3c9de3443e713b16595fac76f4c0297a",
+  "kind": "certified",
+  "ledger": 66153058
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:16:18Z",
+  "tx": "63a682e8a0bfad507ae3102d7ac0b8bda50382c3c08b64aefe702762cfa8fef1",
+  "kind": "certified",
+  "ledger": 66153055
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:16:18Z",
+  "tx": "67625cfa73a04371c6f3ea7bfab42be49485076bddaf7fab355ee031546e7b9d",
+  "kind": "certified",
+  "ledger": 66153059
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:16:23Z",
+  "tx": "f77a4ce5dd87804bab1cc16662640e9443fd3fcf8cc9b0b3d0aa16334c7abac8",
+  "kind": "certified",
+  "ledger": 66153061
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:16:23Z",
+  "tx": "f6d74266e261ba21a94459b5f03d343fe17fc8ae873c8fad0ad01a1eb14fa6a1",
+  "kind": "certified",
+  "ledger": 66153066
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:16:23Z",
+  "tx": "98cb652c54c9dc6070296d268ba0e2e70c38204b7688bc0358e2a2f93f5023a7",
+  "kind": "certified",
+  "ledger": 66153065
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:16:23Z",
+  "tx": "74c2c7e830d1e11ae695420aa25267342a18bea48e088f2cd2754b862a4fc2ed",
+  "kind": "certified",
+  "ledger": 66153064
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:16:23Z",
+  "tx": "9960b6fa448de50adf7787c01b0a30ef94dfb05d0adfd7b5d92fc63e26547f7b",
+  "kind": "certified",
+  "ledger": 66153063
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:16:23Z",
+  "tx": "2f9f8081a89a713f001f1b69eefa534defdc422766f5f2ea48be14bb692f4656",
+  "kind": "certified",
+  "ledger": 66153062
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:16:28Z",
+  "tx": "7d5bbcc22be02197eb17303c366ca8564f831b851ae8c88864c0b666b9a6076f",
+  "kind": "certified",
+  "ledger": 66153071
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:16:28Z",
+  "tx": "2abf20d47ebd0165a6dde4781eee6e175cd69a74ad2a6574f043c39ac6c036fe",
+  "kind": "certified",
+  "ledger": 66153069
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:16:28Z",
+  "tx": "ed01aab76aa5607413c4ac6a05264c5be7b75c49050c91912484e41e9d7e5315",
+  "kind": "certified",
+  "ledger": 66153070
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:16:28Z",
+  "tx": "2eb29c4582c5e4751b48b7755ec0bf320d3c39777ff6655d9e09ec777ce0037e",
+  "kind": "certified",
+  "ledger": 66153067
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:16:28Z",
+  "tx": "01e3786c8ca0357266bab35bd0c43e3fa0165a92715973dca4a8e5471b463371",
+  "kind": "certified",
+  "ledger": 66153068
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:16:33Z",
+  "tx": "2a998bb2e045d7b2ceb76dd9150bfd5912c87fe8c4fde9853c98eb0cc4e14c45",
+  "kind": "certified",
+  "ledger": 66153072
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:16:33Z",
+  "tx": "f732a60d1403418ebf204cc0f747fa23aca43127709ff29ff544973c6262f939",
+  "kind": "certified",
+  "ledger": 66153077
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:16:33Z",
+  "tx": "6a979cc6358e3401bbe34e41a4394612f2466ed3c56bfffffb59f01b91bb4b70",
+  "kind": "certified",
+  "ledger": 66153073
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:16:33Z",
+  "tx": "8972618b23bab3b784c88caed644311a04d59c139c6a65537027d1681a913564",
+  "kind": "certified",
+  "ledger": 66153075
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:16:33Z",
+  "tx": "11a490d920fdfdbedb47f93110da1e92c423dbab8ed21c24422afafd3a425118",
+  "kind": "certified",
+  "ledger": 66153074
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:16:33Z",
+  "tx": "6a29caa730475427a9b31448122a612430739010fad4f416984f0b75322013cc",
+  "kind": "certified",
+  "ledger": 66153076
+ },
+ {
+  "source": "tape",
+  "at": "2026-12-23T20:16:58Z",
+  "tx": "d70a4bcdf60894a19778d437fc97e2dbec63176008dc183aedbefaf499b09f59",
+  "kind": "priced",
+  "id": 4,
+  "ledger": 66153078,
+  "price": "11454942802946"
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:20:03Z",
+  "tx": "36cb445f84541fa8af0f422cadaf4857b23d6b3485afb057481f41fc283ae7af",
+  "kind": "certified",
+  "ledger": 66153111
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:20:08Z",
+  "tx": "616524b26dacecbd536d9af1a7945f9fc6d2e6139887827e1ff19326e8a17990",
+  "kind": "certified",
+  "ledger": 66153088
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:20:08Z",
+  "tx": "2a961fc9f8f698f637388711fe138dc0b91bc923ff4562aeae9a3b14226514d5",
+  "kind": "certified",
+  "ledger": 66153090
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:20:08Z",
+  "tx": "acd74d1ececcaf8c446d87b69452a0c9e4d384f0bb7ce47eff80e1dc857c5926",
+  "kind": "certified",
+  "ledger": 66153091
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:20:08Z",
+  "tx": "10a6ebb46882ea16d7c854b7a6558322263dec1c448f385817994b783a533a1b",
+  "kind": "certified",
+  "ledger": 66153093
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:20:08Z",
+  "tx": "ff413a00074267cef4f1d624068d2862b4c72569b15143c61054b7ccb84f7bd4",
+  "kind": "certified",
+  "ledger": 66153092
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:20:08Z",
+  "tx": "ffb2bddebd29eb7ba6a8e89eba86d870abf83dc89e10a0be73022d9f26c3d4b6",
+  "kind": "certified",
+  "ledger": 66153089
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:20:13Z",
+  "tx": "4df17fb834d0dfeddb517a15ffefd83d720d3faf87234c90c9f49ffbfb190485",
+  "kind": "certified",
+  "ledger": 66153096
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:20:13Z",
+  "tx": "456a745e9280912f046b2522e9ef859ce53e6f097a48b5b6f90427ff7a74e3e3",
+  "kind": "certified",
+  "ledger": 66153099
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:20:13Z",
+  "tx": "4c5cef04c67470d78946b3a93f6f4908b3bdecfc76944a3b2a591a81dcc57cc1",
+  "kind": "certified",
+  "ledger": 66153094
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:20:13Z",
+  "tx": "02b42c518dbcb3dcd450d1852f71398b34f8b57bc53d6b4fc25d94577c361121",
+  "kind": "certified",
+  "ledger": 66153095
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:20:13Z",
+  "tx": "45303831020415ec6cb52408d540d30a3a77e497668ff1e394a91b53f0a366ed",
+  "kind": "certified",
+  "ledger": 66153097
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:20:13Z",
+  "tx": "9fe21fb19ab7475f38cfcbb813f79595e5cd8c726fec82c6742afed5d29124fd",
+  "kind": "certified",
+  "ledger": 66153098
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:20:18Z",
+  "tx": "867586fd35db56d5c446762416d7f684e337945ff5295a63182ae6fbd7e89828",
+  "kind": "certified",
+  "ledger": 66153103
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:20:18Z",
+  "tx": "d437771925ba99f63d590e9feabd92f7da6d49117de90dc6417d163695857c7b",
+  "kind": "certified",
+  "ledger": 66153102
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:20:18Z",
+  "tx": "7412eb092331d3508ddbb20184756ebad7876d616f07deac88204c4f14d3ff18",
+  "kind": "certified",
+  "ledger": 66153105
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:20:18Z",
+  "tx": "50d9c4bd063905d860a12ef32e9ec430a7480ef6bd31a8a5edbb476373de4183",
+  "kind": "certified",
+  "ledger": 66153101
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:20:18Z",
+  "tx": "71d5fdc5e2a5b92ec6a8c886e44ad8d9f87fe470d315520ab8720c0d2ddd6fd3",
+  "kind": "certified",
+  "ledger": 66153104
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:20:18Z",
+  "tx": "2d188e57212f8968b3ab5b8b1f96d3ddc8ccea7ed06c4d2c24a68137820e3061",
+  "kind": "certified",
+  "ledger": 66153100
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:20:23Z",
+  "tx": "5d214eabcfe6b38963abf85e74b5b19a3c3f9642900cb4074d142f161cc2170c",
+  "kind": "certified",
+  "ledger": 66153109
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:20:23Z",
+  "tx": "03a16b9d1e88b690d9404d700bf88dadad6f88415fdb16591eea9e2440484f0e",
+  "kind": "certified",
+  "ledger": 66153107
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:20:23Z",
+  "tx": "cd82897c9a7d00b87fe61c717d584c8245a05188b563fa5462317814c5f3c208",
+  "kind": "certified",
+  "ledger": 66153110
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:20:23Z",
+  "tx": "28e0290a2500126939f0d6841e82fd3caee126cebdade65690e9e2ca89ce34e3",
+  "kind": "certified",
+  "ledger": 66153108
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:20:23Z",
+  "tx": "db771806b8ae32b866e09794fa259d012ded6c6374b43cebac5be958c68901f5",
+  "kind": "certified",
+  "ledger": 66153106
+ },
+ {
+  "source": "tape",
+  "at": "2026-12-23T20:20:53Z",
+  "tx": "ae914c572bd6b7048ad876feafdb4b7004c594eaafd55d2b06f1f30ae011526a",
+  "kind": "priced",
+  "id": 4,
+  "ledger": 66153111,
+  "price": "11432845916400"
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:21:33Z",
+  "tx": "7f9770c4fd45dad868f75e226b5261936add11e188640a20c57bd1b6eeccfd7c",
+  "kind": "certified",
+  "ledger": 66153112
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:22:53Z",
+  "tx": "a73de3941063dabf12a94704bd2585e4e175f4e00de4491db34a83fd73e2e807",
+  "kind": "certified",
+  "ledger": 66153028
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:22:53Z",
+  "tx": "f7ea81d3e11587ac977084a7e3e29a9a9f754518682a97fe07b7ce27f31f42ac",
+  "kind": "certified",
+  "ledger": 66153044
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:22:58Z",
+  "tx": "471c30649a9dccdb5cfe0411cdb173f2301b23aa280891bc49cac46da6767f61",
+  "kind": "certified",
+  "ledger": 66153042
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:23:03Z",
+  "tx": "6aa48fa9774854327f9f7b5cb012a003ecd09b83e54bf2e0880dd21c9923c8a8",
+  "kind": "certified",
+  "ledger": 66153030
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:23:03Z",
+  "tx": "e5fc29eb211f12d68ea964a61cd2a8c45bf40edc086ed1ae5a542d026083f223",
+  "kind": "certified",
+  "ledger": 66153032
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:23:03Z",
+  "tx": "7192286d0ff2f09696d993c4b0b348c910b89675e2cfe06a9f1c545a584f8882",
+  "kind": "certified",
+  "ledger": 66153046
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:23:03Z",
+  "tx": "b145b703ec2ec31f660254f122334932077cb91952328deaa36635d41c2ac92a",
+  "kind": "certified",
+  "ledger": 66153038
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:23:08Z",
+  "tx": "76b25a837e0b256419fda7925f113719b3790aa7876b841843346cb4287d566a",
+  "kind": "certified",
+  "ledger": 66153040
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:23:08Z",
+  "tx": "b61bb148368447193e2f40f9928942d7e7427ee3855a9c94eef17d78502becc3",
+  "kind": "certified",
+  "ledger": 66153036
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:23:13Z",
+  "tx": "c0eea23082f7ad17fb655a37c3304236c7ecf5a9014bab0bf7ce456e751f2947",
+  "kind": "certified",
+  "ledger": 66153034
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:23:33Z",
+  "tx": "ee600d4bcb4558059853ce5aa785ba8c9d963674d9652053743d91a0d8d7da28",
+  "kind": "certified",
+  "ledger": 66153034
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:24:08Z",
+  "tx": "c8552ec5d0e3e94c854cfc4a28f66686cd002e86a7e23eb79e2ddb3ac2b4534e",
+  "kind": "certified",
+  "ledger": 66152962
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:24:18Z",
+  "tx": "db955526fab6cbf4bb93cacfa31052c0892412c765edad014bcaa8d5de3032a2",
+  "kind": "certified",
+  "ledger": 66152964
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:24:23Z",
+  "tx": "8411cee8570b6724a8441b1a103156bbb51f9032a9ab173c21ab9723146d9021",
+  "kind": "certified",
+  "ledger": 66152960
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:24:48Z",
+  "tx": "3f7d3f3813ce2a01cf71da47251abc47071780e359a73fd85e107d0ddb1c8b73",
+  "kind": "certified",
+  "ledger": 66152918
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:24:48Z",
+  "tx": "e79fbb1284de397e06b1c4c8b408f5d72ba981845ecc44570b5c5855d500e7c0",
+  "kind": "certified",
+  "ledger": 66152910
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:24:53Z",
+  "tx": "44fea953d244c88ae92f6d813162393c03e8ee65adec3f4ca97a352721d5df59",
+  "kind": "certified",
+  "ledger": 66152916
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:24:58Z",
+  "tx": "9b0e26204b90a23f589feeba763a59b68bf316e8188f72a0d0939bf51f2d7f04",
+  "kind": "certified",
+  "ledger": 66152912
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:24:58Z",
+  "tx": "662e8e5c1ab86e0f21e90e102b15553e111cd434b586bfdf12d5c443290ed3c3",
+  "kind": "certified",
+  "ledger": 66152906
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:25:03Z",
+  "tx": "488e7e07dd04910006e0bddf501c72e739504e7cd969034805f47762bb26645b",
+  "kind": "certified",
+  "ledger": 66152902
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:25:08Z",
+  "tx": "73cb1291b913f19e6871b48de93e80cd1001792ccdd4f4e5a56d2d6484c3b5fa",
+  "kind": "certified",
+  "ledger": 66152914
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:25:18Z",
+  "tx": "42b783bc500719c98c3d551bcd5ff22660a3f7fff2e772493b4744c9cb6bf512",
+  "kind": "certified",
+  "ledger": 66152856
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:25:18Z",
+  "tx": "2381315538a5cf0b531c2c2cf74c79edffb9ad28d1742e910eb93c106be1b05f",
+  "kind": "certified",
+  "ledger": 66152854
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:25:23Z",
+  "tx": "5d1c65c09d06ff83c8710eae866105dd36d4c1f6aaaa26f3735ddcd832607618",
+  "kind": "certified",
+  "ledger": 66152866
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:25:23Z",
+  "tx": "7c234ac9ff2bbad6790bb3b178f9fc68cd1c9a56904a6495188c33eccc80d9ca",
+  "kind": "certified",
+  "ledger": 66152908
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:25:28Z",
+  "tx": "c4a839cae6a0b53db6f32286e19a0b8c28d4baa9c815cb8948c5f67f97edaa51",
+  "kind": "certified",
+  "ledger": 66152850
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:25:33Z",
+  "tx": "bce5966b403b083286dc17bdd43359d63393a9436973b04546de554ce973489f",
+  "kind": "certified",
+  "ledger": 66152904
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:25:38Z",
+  "tx": "6b8f696603b78df7d409be876e5ef6464cbbb5a00e8660f9ab22c5be688b9a20",
+  "kind": "certified",
+  "ledger": 66152860
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:25:38Z",
+  "tx": "c1ebd493b94364d60f030adc56c57d373e3b44d13d73ca2c5b7c3144a79dac21",
+  "kind": "certified",
+  "ledger": 66152862
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:25:43Z",
+  "tx": "032280bf45d741383a044a7cc94b808cfc0abe2481da30f88952080aa98dc814",
+  "kind": "certified",
+  "ledger": 66152858
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:25:48Z",
+  "tx": "03c7b728b28348bb225de9c35851e83272fc4ba40a82586684629d4ef18f8467",
+  "kind": "certified",
+  "ledger": 66152900
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:25:48Z",
+  "tx": "88b71cd7af6540e1c0fb807a52b89987303ee142b14ced34107cbfc4a0d83f5c",
+  "kind": "certified",
+  "ledger": 66152852
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:26:13Z",
+  "tx": "ae15c29fbbd81d6c4fee78c9c1527e6fba1a092d4aa27b4f2b59331a8897e44c",
+  "kind": "certified",
+  "ledger": 66152868
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:26:18Z",
+  "tx": "043686bf6c8dc0c25c156e059b06c56db08ddb0c98bf39417ad71f62a3e509b0",
+  "kind": "certified",
+  "ledger": 66152818
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:26:18Z",
+  "tx": "4a7bb955456cd0a5f5f2f683518f9e459f1c0244cca45cedb66f992101d90fa6",
+  "kind": "certified",
+  "ledger": 66152816
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:26:18Z",
+  "tx": "ea34fccf0f1863c33bd1dd675d481ff36342c37bb4bd966c71fc56bf4bd43ead",
+  "kind": "certified",
+  "ledger": 66152864
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:26:23Z",
+  "tx": "551772fc94f7667f30b61152b7910ea25cd5969e80bccccc137cafe18b756e61",
+  "kind": "certified",
+  "ledger": 66152802
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:26:28Z",
+  "tx": "0c3c8c60c6fd4e491cf45d35b1ac52a2b628494a6c8ecd395144e2b95935bb3a",
+  "kind": "certified",
+  "ledger": 66152814
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:26:33Z",
+  "tx": "84f1f7b9dffd0ae8c28d7bf5f62006ca97186ef7f0fff342e6946af931275fbb",
+  "kind": "certified",
+  "ledger": 66152810
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:26:38Z",
+  "tx": "4d82f3ffe2c049c805417e1b67860c5d69ae19322d399ee2f8e8ba6986e0593d",
+  "kind": "certified",
+  "ledger": 66152800
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:26:43Z",
+  "tx": "8519a25a75a2f8587bd1ff55383cd9aac00ead44f7a01a74bb8305b6ff5b4889",
+  "kind": "certified",
+  "ledger": 66152804
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:27:13Z",
+  "tx": "202923d13f5612e162f3b2cd3de47fb7467f97609613b34fb3c09e9749597e38",
+  "kind": "certified",
+  "ledger": 66152806
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:27:23Z",
+  "tx": "d560d710df3dbde99ff2e03e4db85a3320d3a83c084db875625112c224e2a5ed",
+  "kind": "certified",
+  "ledger": 66152808
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:27:48Z",
+  "tx": "9aaea7153e4ad4c60546f04c201f1a7b45a5649e16d79614e9b58e24172d4926",
+  "kind": "certified",
+  "ledger": 66152808
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:27:48Z",
+  "tx": "495d8e28a91039f1267cd4a257eff1116d7f6103f1566e546691a7830bdb12cb",
+  "kind": "certified",
+  "ledger": 66152762
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:27:53Z",
+  "tx": "d69311a81809986a282c639873a71510be66aae94dcbc7980c55ef2de2797051",
+  "kind": "certified",
+  "ledger": 66152812
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:27:58Z",
+  "tx": "346241ec292f2c9e8b39d775e87fed57f4c19a0db6215f23f575992526bc969a",
+  "kind": "certified",
+  "ledger": 66152768
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:28:08Z",
+  "tx": "13863ae493ccbc09e6023ade2f899fa09e72855c19f0bee316c23f7e69df13ee",
+  "kind": "certified",
+  "ledger": 66152774
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:28:08Z",
+  "tx": "74c04c852701eb826a0c49b9eeeeb49cbd56a5bf7042d83af33f7994fe82bb0c",
+  "kind": "certified",
+  "ledger": 66152776
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:28:13Z",
+  "tx": "626b36f0ffaadcb04c3e75e9041f507f95bb8f12ec742bf34073cabb745f5eb7",
+  "kind": "certified",
+  "ledger": 66152766
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:28:13Z",
+  "tx": "b08cb5ea1fd0fff6aa107b54e7d3180b195a1cbf9d1452a9ae11dda0499bf840",
+  "kind": "certified",
+  "ledger": 66152772
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:28:23Z",
+  "tx": "bfb1d58d3a30cb3595a0d7b52e6bd96695858802b36bb853f10ce1b710d860ca",
+  "kind": "certified",
+  "ledger": 66152764
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:28:43Z",
+  "tx": "42e8e71b87c5968d6e8dcb95a1922627abcbdafc4a2e2e490612e26c35268879",
+  "kind": "certified",
+  "ledger": 66152778
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:28:53Z",
+  "tx": "75721f5a48418bb7b70ae1430e7becbf05d96119c619f127988de23283e3fe9a",
+  "kind": "certified",
+  "ledger": 66152760
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:29:03Z",
+  "tx": "10cc7517fca1209a5b36fea5a12cd8668aa077b1939deea98fd269713275c126",
+  "kind": "certified",
+  "ledger": 66152770
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:30:03Z",
+  "tx": "26dc0457b94be63d79dbb4c851ec84dd47a93baa91f1423196d4709a709edcc0",
+  "kind": "certified",
+  "ledger": 66152708
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:30:03Z",
+  "tx": "226c9165e1106a9b2d460557c7bdb9f1e05009254ef6421e36eef5c9e7bae553",
+  "kind": "certified",
+  "ledger": 66152706
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:30:08Z",
+  "tx": "8f992d94602255a1337417a0dcf29b6acd54114b1607b490038995fa2e9c0b61",
+  "kind": "certified",
+  "ledger": 66152702
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:30:13Z",
+  "tx": "e9ac40cbc4eaf76224ccb14a15eacf6f49dc7bda63a0463170cf210cecd8cd5a",
+  "kind": "certified",
+  "ledger": 66152714
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:30:18Z",
+  "tx": "f1625d0417d97f2f455d2cb0932bf46500da5c2cbde36e4cb1c57596fe47784d",
+  "kind": "certified",
+  "ledger": 66152704
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:30:18Z",
+  "tx": "77957401b1900e04208bfb945039af906ab47343d42ebb98488d1b587a179446",
+  "kind": "certified",
+  "ledger": 66152712
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:30:23Z",
+  "tx": "6d4f0280b0d2a341145c57795688f37a2456d4c0c62b12bf61a3c5c893bdf371",
+  "kind": "certified",
+  "ledger": 66152716
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:30:28Z",
+  "tx": "b9cb5a42b73444fdadd186e499ff69718e0624f244d641a7b5035668a342bcba",
+  "kind": "certified",
+  "ledger": 66152666
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:30:33Z",
+  "tx": "936ffd535a3613f95bd0c57282ee2a63a8c12da7ae7a2de56e02f169998cc99c",
+  "kind": "certified",
+  "ledger": 66152700
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:30:38Z",
+  "tx": "dca175827080a9733b1ee7cfff34efcbe1c0520f80fab7893de01e05efde90c6",
+  "kind": "certified",
+  "ledger": 66152678
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:30:38Z",
+  "tx": "a8aabd64ef3a303ff52cac23f08c5140ce96ee354677f7ae4a20de3171ae7821",
+  "kind": "certified",
+  "ledger": 66152660
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:30:38Z",
+  "tx": "275c0af286df4e2507368637646706a0738718441517ac4bec921f8beb7b0af3",
+  "kind": "certified",
+  "ledger": 66152676
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:30:43Z",
+  "tx": "938e3259823eff3ced6fb3c97ab91d7252becf7ef8d0d70aabea4950501e4b73",
+  "kind": "certified",
+  "ledger": 66152718
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:30:58Z",
+  "tx": "4647d769b5796cf7ada07c2bbf1c9cd52adef30f6beaa63ec9c2b880aed392e9",
+  "kind": "certified",
+  "ledger": 66152670
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:31:03Z",
+  "tx": "c7e724289d24190bcc18e5cecae5f11184b150e2c789d7e3b1b268263ab32f78",
+  "kind": "certified",
+  "ledger": 66152672
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:31:08Z",
+  "tx": "31c950520d58d26c046dc2609c7edd189ab7a81c31560d3b28ce45f22884ff28",
+  "kind": "certified",
+  "ledger": 66152674
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:31:08Z",
+  "tx": "e9ae3da646334a5facb66f59b979446b32372b6b356169bb74716dce050cc30b",
+  "kind": "certified",
+  "ledger": 66153278
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:31:13Z",
+  "tx": "2bff16eb92c047ed727f3a0d3064e400b640025ef72cface6387aa391bd39702",
+  "kind": "certified",
+  "ledger": 66152710
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:31:23Z",
+  "tx": "0e6b6f40c16063d844b6313b3f2ead759950e05d0f861b4e4f14b0f96c0f169e",
+  "kind": "certified",
+  "ledger": 66152664
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:31:38Z",
+  "tx": "5c0b4b72f7027cb9c480eb0f2f2b80eae164930ea903827725c3db1ea832308e",
+  "kind": "certified",
+  "ledger": 66152662
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:31:43Z",
+  "tx": "5e18f7475374915427b1cf023034ae230cece1268fb1b5586a3369a8ade665e8",
+  "kind": "certified",
+  "ledger": 66153259
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:31:43Z",
+  "tx": "e5d669904d226a0df447f54a0cd06f8ad442b0220d6b98e000567ea6fd2528af",
+  "kind": "certified",
+  "ledger": 66153256
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:31:43Z",
+  "tx": "ab92a6468469db2b17b7a13d7282832791706d7ff42e02428d5abdb1cb03506b",
+  "kind": "certified",
+  "ledger": 66153257
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:31:43Z",
+  "tx": "5be5d1e6428f2bf62f176522a66f673383853027a121c6437a0ade9e00d74c8a",
+  "kind": "certified",
+  "ledger": 66153260
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:31:43Z",
+  "tx": "efa764256766d72edce7dd257554ce34ce43e3fb15a9e77c0125d5b41551d992",
+  "kind": "certified",
+  "ledger": 66153258
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:31:43Z",
+  "tx": "100fb512551dd8d9a551afdc829d5ad23d1b81a8417bdacfcf05ca5b5ca8a7c0",
+  "kind": "certified",
+  "ledger": 66153255
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:31:48Z",
+  "tx": "bdd8b6ac75efb14a512727a7422ee680adf17ae51479167c53e8dfe56a1be58e",
+  "kind": "certified",
+  "ledger": 66153261
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:31:48Z",
+  "tx": "806510547db195ddabda6c8574a7619dfd6fd5d87f581db38b02f195d402b961",
+  "kind": "certified",
+  "ledger": 66153263
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:31:48Z",
+  "tx": "ecc6d2cad1b77e520577571523a913f0faa758876d73a40559e69705c55e37fa",
+  "kind": "certified",
+  "ledger": 66153264
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:31:48Z",
+  "tx": "777e9a796a1e94de02cd3a4b44090534c4ac00c43d51e20ce4fc82a2d61e8c9b",
+  "kind": "certified",
+  "ledger": 66153263
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:31:48Z",
+  "tx": "5be9b11d07bec770716f7fb43fae6c74a770e207a213e614a7c71902d8d814c5",
+  "kind": "certified",
+  "ledger": 66153266
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:31:48Z",
+  "tx": "c1a06847c4dbb7a7ec24f1bd8d2ad5671f04bb0792a0355c3a18ca641e6866df",
+  "kind": "certified",
+  "ledger": 66153265
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:31:48Z",
+  "tx": "d00cf74d4ba6ff3f371ded578ba62f4c36cd7e7ecde008c59120bade26063ccc",
+  "kind": "certified",
+  "ledger": 66153261
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:31:48Z",
+  "tx": "a6239bba577a8b9b1bbc086bf4a76295902b626a2394c2823fe40d8b01942c83",
+  "kind": "certified",
+  "ledger": 66153262
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:31:48Z",
+  "tx": "55bc2552ca47c4f6e7f73c07c4968f39d0c466d9ea5dba21dd33b40c20a7829f",
+  "kind": "certified",
+  "ledger": 66153262
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:31:48Z",
+  "tx": "00762a10f07bb07c1a188ff86e5918142902172029ddd97253efbfed212c8231",
+  "kind": "certified",
+  "ledger": 66153266
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:31:48Z",
+  "tx": "f6e5406c483666f4253bb7ccafd16ed21e45c3e4909b4fb19ac5f4a711aeee01",
+  "kind": "certified",
+  "ledger": 66153265
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:31:48Z",
+  "tx": "313dd6f11d4f7562b7d8fff89bc7bfb074acb0a24402566f03bb5a5694ca600a",
+  "kind": "certified",
+  "ledger": 66153264
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:31:53Z",
+  "tx": "7c80eb0af492611883ced700a6221d54e7e13d5666dcfad2dc91bd13a7f39b7c",
+  "kind": "certified",
+  "ledger": 66153267
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:31:53Z",
+  "tx": "b56655152d4173c995180cd6842c778a7b98919f4f6f80e873feec0a9d2f2066",
+  "kind": "certified",
+  "ledger": 66153269
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:31:53Z",
+  "tx": "e687ff9772161bba6f3b71cca2147d13091b00369ec7327cae4d9c749287ead9",
+  "kind": "certified",
+  "ledger": 66153272
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:31:53Z",
+  "tx": "727127c3fde811c6eb1c16cd5ecdc4f74bdcb27c4b24f264d29e66317e37ca2a",
+  "kind": "certified",
+  "ledger": 66153267
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:31:53Z",
+  "tx": "efe4f0618a44ab90b910d57a02d188e90c48ac3f7fe466e997e6e27a2284b163",
+  "kind": "certified",
+  "ledger": 66153271
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:31:53Z",
+  "tx": "463ae7b45de9ba76ceb2ec65ddf3d3d595d39ac8148fc0bd4b4f7bb26fbf1a99",
+  "kind": "certified",
+  "ledger": 66153268
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:31:53Z",
+  "tx": "216c5325278167980cd74b444a10f4cafbc1e9fbea4dd5e596cf82711909f7f6",
+  "kind": "certified",
+  "ledger": 66153272
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:31:53Z",
+  "tx": "72e14af4799cd575933182b841eec28e9b3e42f175e326cc51060c5359f3c1ab",
+  "kind": "certified",
+  "ledger": 66153270
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:31:53Z",
+  "tx": "841a6329e0ec7a28ea98c913478df21b2c66091ee50d7785725388e7695cf253",
+  "kind": "certified",
+  "ledger": 66153269
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:31:53Z",
+  "tx": "e34b968113070a3cdbd47c4368062ea79b5304d2b822c210bd1cdbd1d2323875",
+  "kind": "certified",
+  "ledger": 66153270
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:31:53Z",
+  "tx": "4a83d4cf036fc0be42e2073c72cc038badddbfeb4d632102549abbda30e41e45",
+  "kind": "certified",
+  "ledger": 66153271
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:31:53Z",
+  "tx": "63392407b45811162b6b099d104b93b4687d2a79e52401a15aa1ee7af2da0793",
+  "kind": "certified",
+  "ledger": 66153268
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:31:58Z",
+  "tx": "fc63fa12d81bebd2c4ac4114bca62d145f30216bfd4270f953b2bcb911c0903d",
+  "kind": "certified",
+  "ledger": 66153273
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:31:58Z",
+  "tx": "a105eee2706653302315831abf0aece93ed6e0c8583cdb9e0acca81eeb09b026",
+  "kind": "certified",
+  "ledger": 66153274
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:31:58Z",
+  "tx": "38b4fff8b159d778c005db63851ce1e82b77e606dc9e227f7336a056b98ade87",
+  "kind": "certified",
+  "ledger": 66153276
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:31:58Z",
+  "tx": "43a31f6690e5861cc5fd1196bc5ef707dedf9272cd50874ea69ed9bb04e41dde",
+  "kind": "certified",
+  "ledger": 66153277
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:31:58Z",
+  "tx": "c5b3ebbeefe1f3b0776f94ed79509f22d8c496dbb62119d732145888a7bd9c5f",
+  "kind": "certified",
+  "ledger": 66153275
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:31:58Z",
+  "tx": "d16e5c15930367d75c51e1c61e3e63202a833804ccbdc1e4aacccf622f589c1a",
+  "kind": "certified",
+  "ledger": 66153274
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:31:58Z",
+  "tx": "e7c4d7b3374400a9be177729ba24f177f75a6753fdb2df2a4004066819108b19",
+  "kind": "certified",
+  "ledger": 66153276
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:31:58Z",
+  "tx": "8d51503ab0aea37019349b2df51f7e8395f1452b2eb2f74c08646e9ccee22722",
+  "kind": "certified",
+  "ledger": 66153277
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:31:58Z",
+  "tx": "02993a735934190d7a7f726d55cdf103fbb7a4834e5a5d2f318511beb7d48b9f",
+  "kind": "certified",
+  "ledger": 66153275
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:31:58Z",
+  "tx": "8c866df98f6520e0b84e52cdbc2aaede93c17d0780973e88c95a285cc51ab83c",
+  "kind": "certified",
+  "ledger": 66153273
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:32:08Z",
+  "tx": "c9c28bfc3c82b65ccfa992e69b5c68591ae0f573e831725217f184eb796b1fde",
+  "kind": "certified",
+  "ledger": 66152668
+ },
+ {
+  "source": "tape",
+  "at": "2026-12-23T20:32:33Z",
+  "tx": "7e3c0df37f43e6aff8036bb029c65cdb867ba477366d87b8be2f1099909f8ba6",
+  "kind": "priced",
+  "id": 4,
+  "ledger": 66153278,
+  "price": "11445650000264"
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:36:08Z",
+  "tx": "2c18e4f98ed7dade779bb8e2b1e56d8eebac089ceda8648c80784f861c5f1fec",
+  "kind": "certified",
+  "ledger": 66153289
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:36:43Z",
+  "tx": "c5a12f713feb3ac035988408708e61fbefd59a02d523a7ce26106d44aac90147",
+  "kind": "certified",
+  "ledger": 66153280
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:36:43Z",
+  "tx": "d6c8f34952ae1fe754efb8b8d1dd5cc9998cbda9331de426a76fbbdb84afcedd",
+  "kind": "certified",
+  "ledger": 66153279
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:36:43Z",
+  "tx": "1b613b6aca5cefbd630d1cfbf59fd434ccbc934c64f73e11524fc54553a6f93e",
+  "kind": "certified",
+  "ledger": 66153283
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:36:43Z",
+  "tx": "8ed549616bf9912fb3bc91313c3e109322860c596f2c0fddd8d6f67885ad3387",
+  "kind": "certified",
+  "ledger": 66153284
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:36:43Z",
+  "tx": "cbf487ddcc8274fbfc27ff0d663eea88bf3966d237ec54e9b4dc78ab3be33453",
+  "kind": "certified",
+  "ledger": 66153282
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:36:43Z",
+  "tx": "79c8b882ea56d9ef8d0b93b8c8b5202d00553dc1cbe9b5a97a281b15fb869bb1",
+  "kind": "certified",
+  "ledger": 66153281
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:36:48Z",
+  "tx": "94c4cc657620e4497e4fe2fb771aba6809fb081138eb1208a846cc91d9a2925b",
+  "kind": "certified",
+  "ledger": 66153287
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:36:48Z",
+  "tx": "a39d7f5bc214a4aa7143848243ba96fa4ffb1d5117640d4626bc8510a915a01a",
+  "kind": "certified",
+  "ledger": 66153285
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:36:48Z",
+  "tx": "4d00dcbd3c2148fd8d3d4055a16d3d12513d2568eff5e3b1e5cbbbea33f7a5b9",
+  "kind": "certified",
+  "ledger": 66153286
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-23T20:36:48Z",
+  "tx": "9eff470533ae60d277afb3cdfe1c08aa6cd573e37473eea4b5cd3de4ac82b6ed",
+  "kind": "certified",
+  "ledger": 66153288
+ },
+ {
+  "source": "tape",
+  "at": "2026-12-23T20:37:03Z",
+  "tx": "bdf28a77468dba1e693076b30e2c551885bd7f79615a1c24b3bda7320a1c6912",
+  "kind": "priced",
+  "id": 4,
+  "ledger": 66153289,
+  "price": "11446775909526"
+ },
+ {
+  "source": "checkout",
+  "at": "2026-12-25T06:56:59Z",
+  "tx": "48b633423f778955e156632f96822bfaf3c565a426f8263e88215cff11e0e53c",
+  "kind": "opened",
+  "id": 4,
+  "memo": "523127614"
+ },
+ {
+  "source": "mainnet",
+  "at": "2026-12-25T06:58:14Z",
+  "tx": "8c0845eccf57386b6dd469c213c903fa01fa35d2b892e12c84e3b4be3e35191f",
+  "kind": "certified",
+  "ledger": 66178027
+ },
+ {
+  "source": "checkout",
+  "at": "2026-12-25T07:00:29Z",
+  "tx": "ea3640989d25e5e29e0787126f6fd099157c5ab3377a376f0c2910441d896c16",
+  "kind": "opened",
+  "id": 5,
+  "memo": "762784692"
+ },
+ {
+  "source": "testnet",
+  "at": "2026-12-25T07:02:14Z",
+  "tx": "bbeebbaaa93a5e4c6761116f5cb2d702699593c17badfb1fe77e08b8f5b4c849",
+  "kind": "certified",
+  "ledger": 6431633
+ },
+ {
+  "source": "checkout",
+  "at": "2026-12-25T07:02:19Z",
+  "tx": "a9e9b8cd90e3bcc8e1602cc7711df49869619f12f93aa84854a142baff4ac7d6",
+  "kind": "paid",
+  "id": 4,
+  "payment": "bdbc0505f897e093feb0fc3777c7e7199dfb3ae58ae2f6264acd6d6f95ac158e",
+  "amount": "12.5"
+ },
+ {
+  "source": "testnet",
+  "at": "2026-12-25T07:02:34Z",
+  "tx": "61a197e63d5d8ddb64231b0cd4b236d71771cd8731f796b06747a842cf522417",
+  "kind": "certified",
+  "ledger": 6431676
+ },
+ {
+  "source": "checkout",
+  "at": "2026-12-25T07:02:39Z",
+  "tx": "1d817b6d9ecb20a1ede7ed36e1f686847885539001ff9d91cd0a97e018267fa4",
+  "kind": "paid",
+  "id": 5,
+  "payment": "52966280ba544147c5a0cf2c14fc25b59215b90ddc49d75fa03651119e79c460",
+  "amount": "7.5"
+ }
+]

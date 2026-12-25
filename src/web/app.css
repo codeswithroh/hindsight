@@ -162,7 +162,7 @@ kbd { display: inline-flex; align-items: center; gap: 2px; font-family: var(--mo
 .k-cert { background: var(--cobalt); }
 .k-open { background: #9aa0ff; }
 .k-paid { background: var(--ok); }
-.d-chart-plot { position: relative; height: 200px; display: grid; grid-template-columns: repeat(7, 1fr); gap: 12px; padding: 0 0 22px 26px; }
+.d-chart-plot { margin-top: 18px; position: relative; height: 200px; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 12px; padding: 0 0 22px 26px; }
 .d-chart-grid { position: absolute; left: 26px; right: 0; height: 0; border-top: 1px dashed var(--rule); transform: translateY(-22px); }
 .d-chart-grid em { position: absolute; left: -26px; top: -8px; font-style: normal; font-family: var(--mono); font-size: 10.5px; color: var(--ink-3); }
 .d-chart-col { position: relative; display: flex; flex-direction: column; justify-content: flex-end; height: 100%; cursor: default; }
@@ -173,7 +173,7 @@ kbd { display: inline-flex; align-items: center; gap: 2px; font-family: var(--mo
 }
 .d-chart-bar i { display: block; width: 100%; flex: none; }
 .d-chart-col.on .d-chart-bar { background-color: var(--cobalt-soft); }
-.d-chart-x { position: absolute; bottom: -22px; left: 0; right: 0; text-align: center; font-family: var(--mono); font-size: 11px; color: var(--ink-3); }
+.d-chart-x { white-space: nowrap; display: flex; justify-content: center; position: absolute; bottom: -22px; left: 0; right: 0; text-align: center; font-family: var(--mono); font-size: 11px; color: var(--ink-3); }
 .d-chart-col.on .d-chart-x { color: var(--ink); }
 .d-tip {
   position: absolute; z-index: 5; bottom: calc(100% - 40px); left: 50%; translate: -10% 0; min-width: 190px; display: grid; gap: 4px;
@@ -285,9 +285,11 @@ kbd { display: inline-flex; align-items: center; gap: 2px; font-family: var(--mo
 }
 .d-example > span:nth-child(2) { flex: 1; display: grid; font-size: 13.5px; }
 .d-example small { font-family: var(--mono); font-size: 11.5px; color: var(--ink-3); }
+.d-example-fresh { border-color: rgba(30, 41, 242, 0.45); background: var(--cobalt-soft); }
 .d-example-go { color: var(--ink-3); transition: transform 0.3s var(--ease), color 0.2s; }
 .d-example:hover:not(:disabled) { border-color: rgba(30, 41, 242, 0.45); transform: translateY(-1px); box-shadow: 0 10px 24px -16px rgba(30, 41, 242, 0.6); }
-.d-example:hover .d-example-go { color: var(--cobalt); transform: translateX(3px); }
+.d-example:hover .d-example-fresh { border-color: rgba(30, 41, 242, 0.45); background: var(--cobalt-soft); }
+.d-example-go { color: var(--cobalt); transform: translateX(3px); }
 .d-example:disabled { opacity: 0.55; cursor: progress; }
 
 /* ---- Certificate ---- */
@@ -423,6 +425,7 @@ kbd { display: inline-flex; align-items: center; gap: 2px; font-family: var(--mo
   .d-kpi-n { font-size: 24px; }
   .d-kpi-note { display: none; }
   .d-banner { padding: 20px 18px; min-height: 0; }
+  .d-banner::after { background: linear-gradient(90deg, rgba(24, 33, 205, 0.9), rgba(24, 33, 205, 0.72)); }
   .d-hide-s { display: none; }
   .d-trust { grid-template-columns: 1fr; }
   .d-gauge { grid-template-columns: 88px 1fr; }

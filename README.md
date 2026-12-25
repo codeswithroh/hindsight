@@ -1,4 +1,21 @@
+<div align="center">
+
+<img src="public/seal.svg" width="88" alt="Hindsight seal">
+
 # Hindsight
+
+**Soroban contracts can't see payments. Now they can check them.**
+
+[![CI](https://github.com/codeswithroh/hindsight/actions/workflows/ci.yml/badge.svg)](https://github.com/codeswithroh/hindsight/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/hindsight-stellar?label=hindsight-stellar)](https://www.npmjs.com/package/hindsight-stellar)
+[![npm](https://img.shields.io/npm/v/hindsight-stellar-mcp?label=hindsight-stellar-mcp)](https://www.npmjs.com/package/hindsight-stellar-mcp)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+
+[Live app](https://hindsight-tawny.vercel.app/app) · [Try to fool it](https://hindsight-tawny.vercel.app/app/fool) · [Prove a live payment](https://hindsight-tawny.vercel.app/app/prove?fresh=1) · [Video](https://www.youtube.com/watch?v=M7d2Py-EkxE)
+
+<a href="https://hindsight-tawny.vercel.app/app/fool"><img src="docs/fool.gif" width="820" alt="Six forgeries of a real mainnet payment, each refused by the registry for a different reason"></a>
+
+</div>
 
 Soroban contracts can't see Stellar payments. A payment from an exchange, a wallet or another contract's past leaves no trace a contract can read, so apps fall back on an oracle or their own server to say "this was paid".
 
@@ -7,6 +24,31 @@ Hindsight removes that trust. Its registry contract checks the validators' own S
 Because the trust set is just data, a registry on testnet can certify **mainnet**. The registry below checks 7 of mainnet's 10 tier-1 organizations, each with 2 of its 3 validators, and has proven real mainnet USDC payments on testnet.
 
 Older history costs one proof per eight ledgers. A zero-knowledge circuit shows that eight ledger headers hash into a certified one, and the registry checks the Groth16 proof with Soroban's BN254 pairing: 384 bytes and 12% of a transaction's budget, where signatures would need eight sets of tier-1 votes and transaction sets. Each proof also certifies the ledger before the batch, so proofs chain back through history.
+
+## Two minutes with it
+
+Nothing to install, no wallet.
+
+| Try this | What happens |
+| --- | --- |
+| [Forge a payment](https://hindsight-tawny.vercel.app/app/fool) | Six cheats against the deployed registry, each refused in well under a second |
+| [Prove a payment from minutes ago](https://hindsight-tawny.vercel.app/app/prove?fresh=1) | A random real mainnet payment is certified from its validators' signatures and proven while you watch, usually in under a minute |
+| [Ask for the $10M price](https://hindsight-tawny.vercel.app/app/prices) | The price contract refuses the thin market that broke YieldBlox |
+| [Pay without the memo](https://hindsight-tawny.vercel.app/app/checkout) | Open an invoice, pay it from the page's test wallet, forget the memo and rescue it. It settles when Stellar's archive publishes, in 2 to 6 minutes |
+| [Break a promise](https://hindsight-tawny.vercel.app/app/promises) | Lock a bond behind a payment, and see who gets it |
+| [Walk back through history](https://hindsight-tawny.vercel.app/app/history) | One zero-knowledge proof for every eight ledgers |
+
+## Contents
+
+- [Try to fool it](#try-to-fool-it)
+- [What it fixes](#what-it-fixes)
+- [How to run](#how-to-run)
+- [On testnet](#on-testnet)
+- [How it works](#how-it-works)
+- [Zero-knowledge history](#zero-knowledge-history)
+- [Use it from a contract](#use-it-from-a-contract)
+- [Limits](#limits)
+- [Layout](#layout)
 
 ## Try to fool it
 
@@ -56,6 +98,7 @@ Open http://localhost:5173. Needs Node 22.12+; no keys. Paste any mainnet or tes
 npm run verify    # rechecks every record below, sends nothing
 cargo test        # all four contracts against real mainnet and testnet archive data, and a real Groth16 proof
 npm test          # the proof builder against the same archive data
+npm run keep      # saves the contracts' events and extends every testnet entry the demo reads to 150 days
 ```
 
 ### From an AI agent
@@ -100,6 +143,9 @@ transactionFacts(proven).payments; // what the contract returned
 | Tape, prices | [`CC2AMVOZMPVG66KDYHGT3JXSUDN6UGCR2NGM6DFF3QBYEPDEIZDAZWMQ`](https://stellar.expert/explorer/testnet/contract/CC2AMVOZMPVG66KDYHGT3JXSUDN6UGCR2NGM6DFF3QBYEPDEIZDAZWMQ) |
 | Pledge, promises | [`CDPADUFN3TN4TAAAMBNAWPFNKI5TTZTAEPRZFNJRE7OXBOVABVDFSC7J`](https://stellar.expert/explorer/testnet/contract/CDPADUFN3TN4TAAAMBNAWPFNKI5TTZTAEPRZFNJRE7OXBOVABVDFSC7J) |
 
+<details>
+<summary><b>Every recorded transaction</b>: the mainnet proof, invoices, the exploit replay, promises and zero-knowledge walks</summary>
+
 A recorded run (`npm run demo`, in `deployments/demo.json`):
 
 - Mainnet transaction [`3be4feae4e…`](https://stellar.expert/explorer/public/tx/3be4feae4ef9eecffbe7a10a3368a23df1074bedb6b57851fe625dabec2a16ff), a 285.89 USDC payment in mainnet ledger 66,152,275: 14 tier-1 signatures from 7 organizations, a 271,220-byte transaction set hashed across 3 transactions, then certified: [`e3758b7cf2…`](https://stellar.expert/explorer/testnet/tx/e3758b7cf239f4f4e95e65f13fd3bf2e68c4baccb36528ff9266e158b27eb23e), [`e178dfe6db…`](https://stellar.expert/explorer/testnet/tx/e178dfe6db639581ebb06c7f1c6b5396d1827ed1eca2ecfaa250447ea230ec29), [`24bf041565…`](https://stellar.expert/explorer/testnet/tx/24bf041565284213d4faa66202b0bc6feacbdf287c652ec3a6b961057e3605f0), [`a24b07c41d…`](https://stellar.expert/explorer/testnet/tx/a24b07c41dfeddb78d8c2860a5cc6b7afd75cf89a20537a4c73bd1e9ccc93b2c). Proven: [`1b44e358c2…`](https://stellar.expert/explorer/testnet/tx/1b44e358c2aa6d77caa7878678829252f2f1ed78d18a3d0b7839fc2d3a71f4c1).
@@ -118,6 +164,8 @@ Zero-knowledge walks (`npm run zk -- walk`, in `deployments/zk-mainnet.json` and
 - Mainnet ledger 66,131,518, certified from tier-1 signatures [`838703a645…`](https://stellar.expert/explorer/testnet/tx/838703a6450e6341c4b6c1a7948f4e3de726271c7431bf43d4d0c5e0767d4dcb), then walked back to 66,131,486 by four proofs: [`52a427b70f…`](https://stellar.expert/explorer/testnet/tx/52a427b70f50329ac1c5a06046deb3c92cadbbafe35821e00cbbf1738535e238), [`70f115a76b…`](https://stellar.expert/explorer/testnet/tx/70f115a76b03a6943d5463b6b0c0e79bbe2eeb74b427086bace49c82985e211b), [`0ef9fed56a…`](https://stellar.expert/explorer/testnet/tx/0ef9fed56a1c0c45685eddc1ea95750b32cda39715f0be1de03a41ac4a51d3f7), [`4f1a9dfcdc…`](https://stellar.expert/explorer/testnet/tx/4f1a9dfcdc9e90ccd55a8397d958b480641044bc55abedb9f8cc3897520b3a75). One ledger of each batch opened from its Merkle path: [`97486eac35…`](https://stellar.expert/explorer/testnet/tx/97486eac357d86c4e8f92308a2a0b5a9c547301772c60952b037745a26d178fa), [`e8ca0807b0…`](https://stellar.expert/explorer/testnet/tx/e8ca0807b0c20a96eae7ee3cba2b07ae5e69b75ef795895a2cb19004cfe29a93), [`4fe0b33f96…`](https://stellar.expert/explorer/testnet/tx/4fe0b33f96454d0ea83483ff744c9b58661d999c1e2da17231af75577ca859b1), [`8bfa4876d3…`](https://stellar.expert/explorer/testnet/tx/8bfa4876d327140f5b20f63574521587c935b51ac515c2ff66aeb129926b7348).
 - Mainnet transaction [`d70a9555ce…`](https://stellar.expert/explorer/public/tx/d70a9555ce3dd93227566e1ffa40f1a48611f7889430dcbbb41c864228781213), a 923.7002197 XLM payment in ledger 66,131,491, which only a proof certified: proven by `prove_tx` [`9c66f486ac…`](https://stellar.expert/explorer/testnet/tx/9c66f486ac6a250438c5738ea06194f4e811ba53fe7e7e3b78f2c15f65d825f2).
 - Testnet ledger 6,385,022 from SDF's signatures [`37ef431481…`](https://stellar.expert/explorer/testnet/tx/37ef431481f2adf07882b5dbc3df9c7d2bd8a2a1f27dfdb1d4ea5a7bff83adac), walked back to 6,384,990: [`5a24741262…`](https://stellar.expert/explorer/testnet/tx/5a24741262f2c07a90fd4ab3b8b3ac8bbb35cf9cea902a57b9ebd8fd4152eb96), [`4c6b339f05…`](https://stellar.expert/explorer/testnet/tx/4c6b339f055e092803a12ca63eb0104c7bb5ad164625cff0b1de764f43ae2521), [`23a7693613…`](https://stellar.expert/explorer/testnet/tx/23a7693613518c65ad1c5df29b85a8605728645f7af40ee36fe3cbf3ddc60a4c), [`ee0b3308f2…`](https://stellar.expert/explorer/testnet/tx/ee0b3308f2fad3b3a458ebc5ca886b62d684bf5fd5dda20f161b32eb743ab10b).
+
+</details>
 
 ## How it works
 
@@ -200,7 +248,7 @@ src/core              proof builder (archive files to proofs), the only network 
 src/sdk, src/mcp      the library, command line and MCP server; packages/ builds them for npm
 server/api.ts         the API the page uses: Vite middleware locally, one Vercel function hosted
 src/web               the page
-tools                 XDR generator, prove CLI, zero-knowledge walk, era trust sets, demos, verify
+tools                 upkeep of the testnet records, XDR generator, prove CLI, zero-knowledge walk, era trust sets, demos, verify
 ```
 
 ## Credits

@@ -22,7 +22,8 @@
     "vercel-build": "node scripts/build-vercel.mjs",
     "zk": "tsx tools/zk.ts",
     "tape": "tsx tools/tape.ts",
-    "trust": "tsx tools/trust.ts"
+    "trust": "tsx tools/trust.ts",
+    "keep": "tsx tools/keep.ts"
   },
   "devDependencies": {
     "@modelcontextprotocol/client": "2.6.0",

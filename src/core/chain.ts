@@ -6,7 +6,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { gunzipSync } from "node:zlib";
-import { Keypair, type Asset } from "@stellar/stellar-sdk";
+import { Keypair, Operation, rpc, SorobanDataBuilder, TransactionBuilder, xdr, type Asset } from "@stellar/stellar-sdk";
 import { basicNodeSigner, Client, Spec, type AssembledTransaction } from "@stellar/stellar-sdk/contract";
 import deployed from "../../deployments/testnet.json" with { type: "json" };
 import specs from "./spec.json" with { type: "json" };
@@ -261,6 +261,42 @@ export async function sideBySide(jobs: ((signer: Keypair) => Promise<unknown>)[]
   );
 }
 
+export interface RecentPayment {
+  hash: string;
+  ledger: number;
+  at: string;
+  amount: string;
+  code: string;
+}
+
+interface HorizonPayment {
+  type: string;
+  amount?: string;
+  asset_type?: string;
+  asset_code?: string;
+  created_at: string;
+  transaction_hash: string;
+  transaction_successful: boolean;
+}
+
+const FAMILIAR = new Set(["XLM", "USDC", "EURC"]);
+
+export async function recentPayment(net: Network): Promise<RecentPayment> {
+  const archived = await archivedLedger(net);
+  for (let tries = 0; tries < 6; tries++) {
+    const ledger = archived - 1 - Math.floor(Math.random() * 60);
+    const res = await retry(() => fetch(`${net.horizon}/ledgers/${ledger}/payments?limit=200`));
+    if (!res.ok) continue;
+    const found = ((await res.json())._embedded.records as HorizonPayment[])
+      .filter((p) => p.type === "payment" && p.transaction_successful && Number(p.amount) >= 1)
+      .map((p) => ({ hash: p.transaction_hash, ledger, at: p.created_at, amount: p.amount!, code: p.asset_type === "native" ? "XLM" : p.asset_code! }))
+      .filter((p) => FAMILIAR.has(p.code));
+    const pick = found[Math.floor(Math.random() * found.length)];
+    if (pick) return pick;
+  }
+  throw new Error(`no recent ${net.name} payment found, try again`);
+}
+
 /** Base volume of a pair's latest trades by ledger, newest first, from Horizon. Only a hint of where to look: contracts never see it. */
 export async function recentVolume(net: Network, base: Asset, quote: Asset): Promise<{ ledger: number; volume: number }[]> {
   const side = (name: string, a: Asset) =>
@@ -313,6 +349,56 @@ export async function recentEvents(contracts: string[], since: number): Promise<
     params = { xdrFormat: "json", filters: params.filters, pagination: { cursor: r.cursor, limit: 500 } };
   }
   return out;
+}
+
+function* sorobanData(node: unknown): Generator<xdr.SorobanTransactionData> {
+  if (!node || typeof node !== "object") return;
+  if (node instanceof xdr.SorobanTransactionData) yield node;
+  else for (const child of Object.values(node)) yield* sorobanData(child);
+}
+
+export async function footprintOf(hash: string): Promise<string[]> {
+  const { envelope } = await findTx(HOME, hash);
+  return [...sorobanData(xdr.TransactionEnvelope.fromXDR(envelope, "base64"))].flatMap((data) => {
+    const builder = new SorobanDataBuilder(data);
+    return [...builder.getReadOnly(), ...builder.getReadWrite()].map((key) => key.toXDR("base64"));
+  });
+}
+
+export interface Lifetime {
+  key: string;
+  until: number;
+}
+
+const KEYS_PER_CALL = 100;
+
+export function* chunks<T>(items: T[], size: number): Generator<T[]> {
+  for (let i = 0; i < items.length; i += size) yield items.slice(i, i + size);
+}
+
+export async function lifetimes(keys: string[]): Promise<Lifetime[]> {
+  const out: Lifetime[] = [];
+  for (const part of chunks(keys, KEYS_PER_CALL)) {
+    const { entries } = await rpcCall<{ entries: { key: string; liveUntilLedgerSeq?: number }[] }>(HOME, "getLedgerEntries", { keys: part });
+    out.push(...entries.filter((e) => e.liveUntilLedgerSeq).map((e) => ({ key: e.key, until: e.liveUntilLedgerSeq! })));
+  }
+  return out;
+}
+
+export async function extendLifetime(keys: string[], ledgers: number, signer: Keypair): Promise<string> {
+  const server = new rpc.Server(HOME.rpc);
+  const data = new SorobanDataBuilder().setReadOnly(keys.map((k) => xdr.LedgerKey.fromXDR(k, "base64"))).build();
+  const draft = new TransactionBuilder(await server.getAccount(signer.publicKey()), { fee: "1000", networkPassphrase: HOME.passphrase })
+    .addOperation(Operation.extendFootprintTtl({ extendTo: ledgers }))
+    .setSorobanData(data)
+    .setTimeout(120)
+    .build();
+  const tx = await server.prepareTransaction(draft);
+  tx.sign(signer);
+  const { hash } = await server.sendTransaction(tx);
+  const { status } = await server.pollTransaction(hash, { attempts: 40 });
+  if (status !== "SUCCESS") throw new Error(`testnet did not extend ${keys.length} entries (${status})`);
+  return hash;
 }
 
 export { NETWORKS };

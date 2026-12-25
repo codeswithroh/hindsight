@@ -8,7 +8,8 @@ import { toNodeHandler } from "@modelcontextprotocol/node";
 import { createMcpHandler } from "@modelcontextprotocol/server";
 import { Keypair, StrKey } from "@stellar/stellar-sdk";
 import { waitUntil } from "@vercel/functions";
-import { archivedLedger, deployment, exclusive, findTx, freshWallet, latestLedger, read, recentEvents, testWallet, type ChainEvent, type WalletName } from "../src/core/chain.ts";
+import { allActivity, byDay } from "../src/core/activity.ts";
+import { archivedLedger, deployment, exclusive, findTx, freshWallet, latestLedger, read, recentPayment, testWallet, type WalletName } from "../src/core/chain.ts";
 import {
   findPayment,
   fromStroops,
@@ -96,7 +97,7 @@ async function waitForArchive(net: NetworkName, ledger: number, step: (s: Step) 
   }
 }
 
-// ---- Activity -------------------------------------------------------------
+// ---- Cache ----------------------------------------------------------------
 
 const memo = new Map<string, { until: number; value: Promise<unknown> }>();
 function cached<T>(key: string, ms: number, load: () => Promise<T>): Promise<T> {
@@ -106,26 +107,6 @@ function cached<T>(key: string, ms: number, load: () => Promise<T>): Promise<T> 
   value.catch(() => memo.delete(key));
   memo.set(key, { until: Date.now() + ms, value });
   return value;
-}
-
-/** Turns a contract event, as RPC gives it in JSON, into what happened. */
-function describe(e: ChainEvent): { kind: string; id?: number; ledger?: number; memo?: string; amount?: string; payment?: string; price?: string } {
-  const t = e.topics as Record<string, unknown>[];
-  const kind = String(t[0]?.symbol ?? "event");
-  const v = e.value as Record<string, unknown>;
-  if (kind === "certified") return { kind, ledger: Number(t[1]?.u32) };
-  if (kind === "opened") return { kind, id: Number(t[1]?.u32), memo: String(v.u64 ?? "") };
-  if (kind === "paid") {
-    const [payment, , amount] = (v.vec as Record<string, unknown>[]) ?? [];
-    return { kind, id: Number(t[1]?.u32), payment: String(payment?.bytes ?? ""), amount: fromStroops(BigInt(String(amount?.i64 ?? 0))) };
-  }
-  const id = Number(t[1]?.u32);
-  if (kind === "priced") {
-    const [ledger, price] = (v.vec as Record<string, unknown>[]) ?? [];
-    return { kind, id, ledger: Number(ledger?.u32), price: String(price?.i128 ?? "0") };
-  }
-  if (kind === "promised" || kind === "kept" || kind === "broken") return { kind, id };
-  return { kind };
 }
 
 // ---- JSON helpers ---------------------------------------------------------
@@ -191,6 +172,12 @@ export async function handle(req: IncomingMessage, res: ServerResponse): Promise
         }),
       );
       return send(res, 200, { networks: nets, checkout: deployment.checkout, invoices: await invoiceCount() });
+    }
+
+    if (req.method === "GET" && path === "/recent") {
+      const net = url.searchParams.get("network") ?? "mainnet";
+      if (!isNet(net)) return send(res, 400, { error: "network must be testnet or mainnet" });
+      return send(res, 200, await recentPayment(NETWORKS[net]));
     }
 
     // POST /prove {network, hash, call?} → job
@@ -391,19 +378,11 @@ export async function handle(req: IncomingMessage, res: ServerResponse): Promise
 
     // GET /activity → what the contracts did lately, newest first
     if (req.method === "GET" && path === "/activity") {
-      const names: Record<string, string> = {
-        [deployment.registries.testnet]: "testnet",
-        [deployment.registries.mainnet]: "mainnet",
-        [deployment.checkout]: "checkout",
-        [deployment.tape]: "tape",
-        [deployment.pledge]: "pledge",
-      };
-      const events = await cached("activity", 20_000, () => recentEvents(Object.keys(names), 6_373_000));
+      const activity = await cached("activity", 20_000, allActivity);
       return send(res, 200, {
-        events: events
-          .map((e) => ({ source: names[e.contract], at: e.at, tx: e.tx, ...describe(e) }))
-          .reverse()
-          .slice(0, 40),
+        events: activity.slice(-40).reverse(),
+        days: byDay(activity),
+        settled: activity.filter((a) => a.kind === "paid").length,
       });
     }
 

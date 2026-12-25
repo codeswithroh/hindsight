@@ -48,6 +48,19 @@ interface Activity {
   price?: string;
 }
 
+interface Day {
+  day: string;
+  certified: number;
+  opened: number;
+  paid: number;
+}
+
+interface ActivityReport {
+  events: Activity[];
+  days: Day[];
+  settled: number;
+}
+
 interface InvoiceRow {
   id: number;
   network: NetworkName;
@@ -305,10 +318,9 @@ function Palette({ onClose }: { onClose: () => void }) {
 /* ------------------------------------------------------------ Overview --- */
 
 function Overview({ status }: { status?: Status }) {
-  const activity = usePoll<{ events: Activity[] }>("/activity", 20_000);
+  const activity = usePoll<ActivityReport>("/activity", 20_000);
   const invoices = usePoll<{ count: number; invoices: InvoiceRow[] }>("/invoices", 20_000);
   const net = (n: NetworkName) => status?.networks.find((s) => s.network === n);
-  const settled = activity?.events.filter((e) => e.kind === "paid").length;
 
   return (
     <>
@@ -328,13 +340,13 @@ function Overview({ status }: { status?: Status }) {
         <Kpi i={0} icon={Globe} label="Mainnet certified" value={net("mainnet")?.newest} prefix="#" note="Newest mainnet ledger on the registry" href={expert("testnet", "contract", deployment.registries.mainnet)} />
         <Kpi i={1} icon={Network} label="Testnet certified" value={net("testnet")?.newest} prefix="#" note="Newest testnet ledger on the registry" href={expert("testnet", "contract", deployment.registries.testnet)} />
         <Kpi i={2} icon={Receipt} label="Invoices opened" value={status?.invoices} note="On the Checkout contract" href={expert("testnet", "contract", deployment.checkout)} />
-        <Kpi i={3} icon={CircleCheck} label="Settled from proofs" value={settled} note="Paid invoices, last six days" />
+        <Kpi i={3} icon={CircleCheck} label="Settled from proofs" value={activity?.settled} note="Invoices paid and proven" />
       </section>
 
       <div className="d-grid d-grid-chart">
         <motion.section className="d-card" {...rise(4)} aria-labelledby="chart-title">
-          <CardHead icon={ActivityIcon} id="chart-title" title="Contract events" note="Last 7 days, from the contracts' own events" />
-          <Chart events={activity?.events} />
+          <CardHead icon={ActivityIcon} id="chart-title" title="Contract events" note="Since launch, from the contracts' own events" />
+          <Chart days={activity?.days} />
         </motion.section>
         <motion.section className="d-card" {...rise(5)} aria-labelledby="archive-title">
           <CardHead icon={Timer} id="archive-title" title="History archive" note="A proof waits for its ledger's checkpoint" />
@@ -389,29 +401,34 @@ const KINDS = [
   { kind: "paid", label: "Invoices settled", cls: "k-paid" },
 ] as const;
 
-function Chart({ events }: { events?: Activity[] }) {
+const DAY = 86_400_000;
+const COLUMNS = { min: 7, max: 14 };
+const dayName = (t: number, options: Intl.DateTimeFormatOptions) => new Date(t).toLocaleDateString("en-US", { timeZone: "UTC", month: "short", day: "numeric", ...options });
+
+function columns(active: Day[] = []) {
+  const today = Math.floor(Date.now() / DAY) * DAY;
+  const first = active[0] ? Date.parse(active[0].day) : today;
+  const span = Math.max(COLUMNS.min, (today - first) / DAY + 1);
+  const width = Math.ceil(span / COLUMNS.max);
+  const count = Math.ceil(span / width);
+  const start = today - (count * width - 1) * DAY;
+  return Array.from({ length: count }, (_, i) => {
+    const from = start + i * width * DAY;
+    const to = from + (width - 1) * DAY;
+    const counts: Record<string, number> = { certified: 0, opened: 0, paid: 0 };
+    for (const d of active) {
+      const at = Date.parse(d.day);
+      if (at < from || at > to) continue;
+      for (const k of KINDS) counts[k.kind]! += d[k.kind];
+    }
+    const label = dayName(from, {});
+    return { label, long: width === 1 ? dayName(from, { weekday: "long" }) : `${label} to ${dayName(to, {})}`, counts };
+  });
+}
+
+function Chart({ days: active }: { days?: Day[] }) {
   const [hover, setHover] = useState<number>();
-  const days = useMemo(() => {
-    const out: { label: string; long: string; counts: Record<string, number> }[] = [];
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    for (let d = 6; d >= 0; d--) {
-      const day = new Date(today.getTime() - d * 86_400_000);
-      out.push({
-        label: day.toLocaleDateString("en-US", { weekday: "short" }),
-        long: day.toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" }),
-        counts: { certified: 0, opened: 0, paid: 0 },
-      });
-    }
-    for (const e of events ?? []) {
-      const at = new Date(e.at);
-      at.setHours(0, 0, 0, 0);
-      const idx = 6 - Math.round((today.getTime() - at.getTime()) / 86_400_000);
-      const day = out[idx];
-      if (day && e.kind in day.counts) day.counts[e.kind]!++;
-    }
-    return out;
-  }, [events]);
+  const days = useMemo(() => columns(active), [active]);
   const sum = (d: (typeof days)[number]) => d.counts.certified! + d.counts.opened! + d.counts.paid!;
   const max = Math.max(4, ...days.map(sum));
   const total = days.reduce((n, d) => n + sum(d), 0);
@@ -422,11 +439,11 @@ function Chart({ events }: { events?: Activity[] }) {
         {KINDS.map((k) => (
           <span key={k.kind}><i className={k.cls} />{k.label}</span>
         ))}
-        <b>{events ? `${total} events` : "…"}</b>
+        <b>{active ? `${total} events` : "…"}</b>
       </div>
       <div className="d-chart-plot" onMouseLeave={() => setHover(undefined)}>
         {[0.5, 1].map((g) => (
-          <span key={g} className="d-chart-grid" style={{ bottom: `${g * 100}%` }}><em>{Math.round(max * g)}</em></span>
+          <span key={g} className="d-chart-grid" style={{ bottom: `calc(22px + (100% - 22px) * ${g})` }}><em>{Math.round(max * g)}</em></span>
         ))}
         {days.map((d, i) => (
           <div key={i} className={`d-chart-col ${hover === i ? "on" : ""}`} onMouseEnter={() => setHover(i)}>
@@ -441,10 +458,10 @@ function Chart({ events }: { events?: Activity[] }) {
                 />
               ))}
             </div>
-            <span className="d-chart-x">{d.label}</span>
+            <span className="d-chart-x">{days.length <= COLUMNS.min || (days.length - 1 - i) % 2 === 0 ? d.label : ""}</span>
             <AnimatePresence>
               {hover === i && (
-                <motion.div className={`d-tip ${i > 4 ? "left" : ""}`} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 4 }} transition={{ duration: 0.15 }}>
+                <motion.div className={`d-tip ${i > days.length / 2 ? "left" : ""}`} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 4 }} transition={{ duration: 0.15 }}>
                   <b>{d.long}</b>
                   {KINDS.map((k) => (
                     <span key={k.kind}><i className={k.cls} />{k.label}<em>{d.counts[k.kind]}</em></span>
@@ -536,7 +553,7 @@ function Feed({ events, invoices }: { events?: Activity[]; invoices?: InvoiceRow
       {!events ? (
         <Skeleton rows={6} />
       ) : shown.length === 0 ? (
-        <p className="d-empty">Nothing here in the last six days. <A href="/app/prove">Prove a transaction</A> to certify its ledger.</p>
+        <p className="d-empty">Nothing here yet. <A href="/app/prove">Prove a transaction</A> to certify its ledger.</p>
       ) : (
         <ol className="d-feed">
           <AnimatePresence initial={false} mode="popLayout">

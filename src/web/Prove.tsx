@@ -1,13 +1,13 @@
-import { ArrowRight, ArrowUpRight, CircleCheck, CircleX, ClipboardPaste, FlaskConical, Globe, Hash, LoaderCircle, Search, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowRight, ArrowUpRight, CircleCheck, CircleX, ClipboardPaste, FlaskConical, Globe, Hash, LoaderCircle, Search, ShieldCheck, Sparkles, Zap } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import demo from "../../deployments/demo.json";
 import testnetTrust from "../core/trust-testnet.json";
 import mainnetTrust from "../core/trust-mainnet.json";
-import { expert, short, useRun, type NetworkName, type Step } from "./api.ts";
+import { api, expert, short, useRun, type NetworkName, type Step } from "./api.ts";
 import { amount, gAddress, hexText, memoText, when, type RawMemo } from "./format.ts";
 import { Seal, type SealState } from "./Seal.tsx";
-import { CardHead, CopyButton, EASE, rise, ViewHead } from "./ui.tsx";
+import { ago, CardHead, CopyButton, EASE, rise, ViewHead } from "./ui.tsx";
 
 interface ProvenTx {
   ledger: number;
@@ -34,6 +34,14 @@ const EXAMPLES: { label: string; network: NetworkName; hash: string; call?: bool
   { label: "The settle call itself, with its events", network: "testnet", hash: demo.checkout.settle, call: true },
 ];
 
+interface Recent {
+  hash: string;
+  ledger: number;
+  at: string;
+  amount: string;
+  code: string;
+}
+
 const TRUST = { testnet: testnetTrust, mainnet: mainnetTrust };
 
 export function Prove() {
@@ -54,12 +62,35 @@ export function Prove() {
     state.start("/prove", { network: n, hash: clean, call: isCall });
   }
 
-  const autorun = useRef(params.get("run") === "1");
-  useEffect(() => {
-    if (autorun.current) {
-      autorun.current = false;
-      start(network, hash, call);
+  const [recent, setRecent] = useState<Recent>();
+  const [picking, setPicking] = useState(false);
+
+  function choose(n: NetworkName, h: string, isCall = false) {
+    setNetwork(n);
+    setHash(h);
+    setCall(isCall);
+    start(n, h, isCall);
+  }
+
+  async function proveRecent() {
+    setPicking(true);
+    setError(undefined);
+    try {
+      const found = await api<Recent>("/recent?network=mainnet");
+      setRecent(found);
+      choose("mainnet", found.hash);
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setPicking(false);
     }
+  }
+
+  const autorun = useRef(params.get("run") === "1" ? () => start(network, hash, call) : params.get("fresh") === "1" ? proveRecent : undefined);
+  useEffect(() => {
+    const go = autorun.current;
+    autorun.current = undefined;
+    void go?.();
   });
 
   const clean = hash.trim().toLowerCase();
@@ -123,18 +154,27 @@ export function Prove() {
             {error && <p className="d-refusal" role="alert"><CircleX size={15} />{error}</p>}
           </form>
           <div className="d-examples">
-            <p className="d-side-label">Or try one of these</p>
+            <p className="d-side-label">No hash at hand?</p>
+            <button className="d-example d-example-fresh" disabled={state.running || picking} onClick={proveRecent}>
+              <span className="d-ico">{picking ? <LoaderCircle size={15} className="d-spin" /> : <Zap size={15} />}</span>
+              <span>
+                {recent ? "Prove another payment from minutes ago" : "Prove a payment from minutes ago"}
+                <small>
+                  {picking
+                    ? "Picking a real payment from Stellar mainnet…"
+                    : recent
+                      ? `Picked ${Number(recent.amount).toLocaleString("en-US")} ${recent.code}, paid ${ago(recent.at)}`
+                      : "A random one from Stellar mainnet, usually in under a minute"}
+                </small>
+              </span>
+              <ArrowRight size={15} className="d-example-go" />
+            </button>
             {EXAMPLES.map((ex) => (
               <button
                 key={ex.hash}
                 className="d-example"
-                disabled={state.running}
-                onClick={() => {
-                  setNetwork(ex.network);
-                  setHash(ex.hash);
-                  setCall(!!ex.call);
-                  start(ex.network, ex.hash, !!ex.call);
-                }}
+                disabled={state.running || picking}
+                onClick={() => choose(ex.network, ex.hash, ex.call)}
               >
                 <span className="d-ico">{ex.network === "mainnet" ? <Globe size={15} /> : <Sparkles size={15} />}</span>
                 <span>
