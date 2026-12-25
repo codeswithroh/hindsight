@@ -169,17 +169,27 @@ export interface Sent<T> {
   hash: string;
 }
 
+const REFUSED = /^Sending the transaction to the network failed/;
+const pause = () => new Promise((r) => setTimeout(r, 1500 + Math.random() * 3000));
+
 /** Simulates, signs and sends. A contract error stops at simulation, before any fee. */
 export async function send<T>(net: Target, name: string, signer: Keypair, args: Record<string, unknown>): Promise<Sent<T>> {
   for (let tries = 1; ; tries++) {
     // Building only reads, so a dropped request is safe to repeat.
     const tx = await retry(() => method(net, name, signer)(args, { timeoutInSeconds: 60 }));
     unwrap<T>(tx.result);
-    const sent = await tx.signAndSend({ force: true });
+    const sent = await tx.signAndSend({ force: true }).catch((e: Error) => {
+      if (tries < 4 && REFUSED.test(e.message)) return undefined;
+      throw e;
+    });
+    if (!sent) {
+      await pause();
+      continue;
+    }
     const status = sent.getTransactionResponse?.status;
     if (status === "SUCCESS") return { result: unwrap<T>(sent.result), hash: sent.sendTransactionResponse!.hash };
     if (status !== "FAILED" || tries === 4) throw new Error(`testnet did not accept ${name} (${status ?? "no answer"})`);
-    await new Promise((r) => setTimeout(r, 1500 + Math.random() * 3000));
+    await pause();
   }
 }
 
