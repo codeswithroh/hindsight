@@ -28,6 +28,8 @@ const CACHE = process.env.VERCEL ? "/tmp/hindsight-archive" : join(HOME_DIR, ".c
 export const explorer = (kind: "tx" | "contract" | "account", id: string) =>
   `https://stellar.expert/explorer/testnet/${kind}/${id}`;
 
+const request = (url: string, init: RequestInit = {}, ms = 15_000) => fetch(url, { ...init, signal: AbortSignal.timeout(ms) });
+
 export class NotYetArchived extends Error {}
 
 /** One decompressed history archive file. Files never change once published, so they are cached on disk. */
@@ -35,7 +37,7 @@ export async function archiveFile(net: Network, category: string, checkpoint: nu
   const path = archivePath(category, checkpoint);
   const cached = join(CACHE, net.name, path.replace(/\.gz$/, ""));
   if (existsSync(cached)) return new Uint8Array(readFileSync(cached));
-  const res = await retry(() => fetch(`${net.archive}/${path}`));
+  const res = await retry(() => request(`${net.archive}/${path}`, {}, 45_000));
   if (res.status === 404 || res.status === 403) {
     throw new NotYetArchived(`${net.name} checkpoint ${checkpoint} is not in the history archive yet`);
   }
@@ -48,13 +50,13 @@ export async function archiveFile(net: Network, category: string, checkpoint: nu
 
 /** The newest ledger the history archive has published. */
 export async function archivedLedger(net: Network): Promise<number> {
-  const res = await retry(() => fetch(`${net.archive}/.well-known/stellar-history.json`, { cache: "no-store" }));
+  const res = await retry(() => request(`${net.archive}/.well-known/stellar-history.json`, { cache: "no-store" }));
   return (await res.json()).currentLedger;
 }
 
 async function rpcCall<T>(net: Network, method: string, params?: unknown): Promise<T> {
   const res = await retry(() =>
-    fetch(net.rpc, {
+    request(net.rpc, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
@@ -87,7 +89,7 @@ export async function findTx(net: Network, hash: string): Promise<FoundTx> {
   if (r.status === "SUCCESS" || r.status === "FAILED") {
     return { hash, ledger: r.ledger!, envelope: r.envelopeXdr!, meta: r.resultMetaXdr };
   }
-  const res = await retry(() => fetch(`${net.horizon}/transactions/${hash}`));
+  const res = await retry(() => request(`${net.horizon}/transactions/${hash}`));
   if (res.status === 404) throw new Error(`no ${net.name} transaction ${hash}`);
   if (!res.ok) throw new Error(`Horizon answered ${res.status}`);
   const h = await res.json();
@@ -240,7 +242,7 @@ export async function testWallet(name: WalletName): Promise<Keypair> {
 /** A new throwaway testnet account, not saved anywhere. */
 export async function freshWallet(): Promise<Keypair> {
   const kp = Keypair.random();
-  const res = await retry(() => fetch(`https://friendbot.stellar.org/?addr=${kp.publicKey()}`));
+  const res = await retry(() => request(`https://friendbot.stellar.org/?addr=${kp.publicKey()}`));
   if (!res.ok) throw new Error(`Friendbot answered ${res.status}`);
   return kp;
 }
@@ -300,7 +302,7 @@ export async function recentPayment(net: Network): Promise<RecentPayment> {
   const archived = await archivedLedger(net);
   for (let tries = 0; tries < 6; tries++) {
     const ledger = archived - 1 - Math.floor(Math.random() * 60);
-    const res = await retry(() => fetch(`${net.horizon}/ledgers/${ledger}/payments?limit=200`));
+    const res = await retry(() => request(`${net.horizon}/ledgers/${ledger}/payments?limit=200`));
     if (!res.ok) continue;
     const found = ((await res.json())._embedded.records as HorizonPayment[])
       .filter((p) => p.type === "payment" && p.transaction_successful && Number(p.amount) >= 1)
@@ -320,7 +322,7 @@ export async function recentVolume(net: Network, base: Asset, quote: Asset): Pro
   let cursor = "";
   for (let page = 0; page < 10; page++) {
     const q = new URLSearchParams({ ...side("base", base), ...side("counter", quote), order: "desc", limit: "200", ...(cursor && { cursor }) });
-    const res = await retry(() => fetch(`${net.horizon}/trades?${q}`));
+    const res = await retry(() => request(`${net.horizon}/trades?${q}`));
     if (!res.ok) throw new Error(`Horizon answered ${res.status}`);
     const records = (await res.json())._embedded.records as { id: string; base_amount: string; paging_token: string }[];
     for (const r of records) {

@@ -13,11 +13,15 @@ export interface Status {
 export type NetworkName = "testnet" | "mainnet";
 
 export async function api<T>(path: string, init?: { method?: string; body?: unknown }): Promise<T> {
-  const res = await fetch(`/api${path}`, {
-    method: init?.method ?? (init?.body ? "POST" : "GET"),
-    headers: init?.body ? { "content-type": "application/json" } : undefined,
-    body: init?.body ? JSON.stringify(init.body) : undefined,
-  });
+  const method = init?.method ?? (init?.body ? "POST" : "GET");
+  const ask = (ms?: number) =>
+    fetch(`/api${path}`, {
+      method,
+      headers: init?.body ? { "content-type": "application/json" } : undefined,
+      body: init?.body ? JSON.stringify(init.body) : undefined,
+      signal: ms ? AbortSignal.timeout(ms) : undefined,
+    });
+  const res = method === "GET" ? await ask(12_000).catch(() => ask(20_000)) : await ask();
   const json = await res.json().catch(() => ({ error: `the server answered ${res.status}` }));
   if (!res.ok) throw new Error(json.error ?? `the server answered ${res.status}`);
   return json as T;
